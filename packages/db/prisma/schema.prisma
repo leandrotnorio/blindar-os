@@ -1,0 +1,17 @@
+// Schema do BLINDAR OS.
+// Etapa 1: apenas a conexão. As entidades (usuários, clientes, orçamentos...)
+// entram na Etapa 2, conforme o modelo de dados do documento de arquitetura.
+//
+// Regras que valem para todo o schema:
+// - Dinheiro sempre em Decimal (@db.Decimal), nunca Float.
+// - Medidas em milímetros inteiros.
+// - Versões de orçamento emitidas são imutáveis.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

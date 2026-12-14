@@ -1,0 +1,21 @@
+{
+  "name": "@blindar/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Schema Prisma, migrations e seed de demonstração do BLINDAR OS",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
+    "studio": "prisma studio"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.1.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.1.0"
+  }
+}

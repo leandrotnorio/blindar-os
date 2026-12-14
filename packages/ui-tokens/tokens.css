@@ -1,0 +1,33 @@
+/*
+ * Tokens de design do BLINDAR OS (Tailwind CSS v4).
+ *
+ * ATENÇÃO — PROVISÓRIO: as cores "brand" abaixo são marcadores neutros até
+ * recebermos a paleta oficial da Blindar Vidros (SVG do logotipo + códigos de cor).
+ * Quando chegar, troque apenas os valores deste arquivo; nenhum componente usa
+ * cor fixa, então todo o sistema muda junto.
+ */
+@theme {
+  /* Azul institucional — PROVISÓRIO */
+  --color-brand-50: oklch(0.97 0.02 250);
+  --color-brand-100: oklch(0.93 0.04 250);
+  --color-brand-500: oklch(0.55 0.15 250);
+  --color-brand-600: oklch(0.48 0.15 250);
+  --color-brand-700: oklch(0.41 0.13 250);
+  --color-brand-900: oklch(0.27 0.08 250);
+
+  /* Neutros: base de texto, bordas e superfícies */
+  --color-ink: oklch(0.18 0.01 250);
+  --color-ink-muted: oklch(0.45 0.01 250);
+  --color-line: oklch(0.9 0.005 250);
+  --color-surface: oklch(1 0 0);
+  --color-surface-muted: oklch(0.975 0.003 250);
+
+  /* Estados */
+  --color-success: oklch(0.55 0.13 150);
+  --color-warning: oklch(0.7 0.14 75);
+  --color-danger: oklch(0.55 0.19 27);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 0.75rem;
+}
