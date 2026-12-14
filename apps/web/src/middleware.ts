@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { AUTH_COOKIES, INTERNAL_ROLES, type Role } from '@blindar/contracts';
+import { isPortalDemo } from '@/lib/demo-mode';
 
 /**
  * Protege /portal e /admin. É só a primeira barreira, para mandar quem não
@@ -10,7 +11,7 @@ import { AUTH_COOKIES, INTERNAL_ROLES, type Role } from '@blindar/contracts';
  */
 
 const apiBase = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
-const demo = process.env.NODE_ENV !== 'production' && process.env.PORTAL_DEMO === 'true';
+const demo = isPortalDemo;
 
 /** Lê os perfis do token só para decidir a rota. Não é verificação de segurança. */
 function rolesFrom(accessToken: string): Role[] | null {

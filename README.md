@@ -114,6 +114,17 @@ permissões do portal. A regra vale no middleware do site e, principalmente, na 
 Depois de atualizar o código, rode `pnpm --filter @blindar/db seed` para gravar a matriz de
 permissões atual (o administrador perde `portal.access`).
 
+## Versão de demonstração na Vercel
+
+Enquanto a API e o banco não estão publicados, o site pode ir para a Vercel em modo de
+demonstração: o portal do cliente abre com dados de exemplo (com aviso na tela) e o painel da
+equipe mostra que depende da API. O site não aparece em buscadores nesse modo.
+
+- Root Directory: `apps/web` (o `apps/web/vercel.json` já define instalação e build do monorepo).
+- Node.js: 22.x.
+- Variáveis: `PORTAL_DEMO=true`, `DEMO_PUBLICO=true`, `ENABLE_EXPERIMENTAL_COREPACK=1`.
+- Quando a API for publicada: remover `PORTAL_DEMO` e `DEMO_PUBLICO` e definir `API_INTERNAL_URL`.
+
 ## Comandos
 
 | Comando          | O que faz                                      |
