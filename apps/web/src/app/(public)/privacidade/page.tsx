@@ -23,7 +23,8 @@ export default function PrivacyPage() {
         <p className="eyebrow">LGPD</p>
         <h1 className="font-display text-5xl font-medium">Política de privacidade</h1>
         <p className="rounded-card border border-champagne/60 bg-champagne/15 px-4 py-3 text-sm">
-          O texto completo desta política está em elaboração pela Blindar Vidros e será publicado aqui.
+          O texto completo desta política está em elaboração pela Blindar Vidros e será publicado
+          aqui.
         </p>
         <section className="flex flex-col gap-3 text-[15px] leading-relaxed text-carvao">
           <h2 className="font-display text-2xl font-medium text-ink">Para que usamos seus dados</h2>
@@ -34,8 +35,8 @@ export default function PrivacyPage() {
             <li>Comunicar o andamento dos seus pedidos por e-mail.</li>
           </ul>
           <p>
-            Você pode pedir uma cópia ou a exclusão dos seus dados pela área “Minha conta” do portal. Alguns
-            registros são mantidos pelo prazo exigido em lei.
+            Você pode pedir uma cópia ou a exclusão dos seus dados pela área “Minha conta” do
+            portal. Alguns registros são mantidos pelo prazo exigido em lei.
           </p>
         </section>
       </main>

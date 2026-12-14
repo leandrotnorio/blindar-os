@@ -12,7 +12,11 @@ import { QuoteCard } from '@/features/portal/quote-card';
 export const metadata: Metadata = { title: 'Início' };
 
 export default async function PortalHomePage() {
-  const [quotes, projects, profile] = await Promise.all([loadQuotes(), loadProjects(), loadProfile()]);
+  const [quotes, projects, profile] = await Promise.all([
+    loadQuotes(),
+    loadProjects(),
+    loadProfile(),
+  ]);
   const awaiting = quotes.data.filter((quote) => quote.status === 'AGUARDANDO_APROVACAO');
   const recent = quotes.data.slice(0, 3);
   const firstName = profile.data?.name.split(' ')[0];
@@ -56,7 +60,10 @@ export default async function PortalHomePage() {
         <SectionTitle
           action={
             recent.length > 0 ? (
-              <Link href="/portal/orcamentos" className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-azul">
+              <Link
+                href="/portal/orcamentos"
+                className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-azul"
+              >
                 Ver todos <ArrowRight aria-hidden className="size-3.5" />
               </Link>
             ) : null
@@ -104,7 +111,9 @@ export default async function PortalHomePage() {
           <Headset aria-hidden className="mt-1 size-6 shrink-0 text-champagne" />
           <div>
             <p className="font-display text-2xl">Precisa de ajuda?</p>
-            <p className="text-sm text-prata">Fale com nossa equipe sobre um orçamento ou projeto.</p>
+            <p className="text-sm text-prata">
+              Fale com nossa equipe sobre um orçamento ou projeto.
+            </p>
           </div>
         </div>
         <ButtonLink href="/portal/atendimento" variant="champagne">

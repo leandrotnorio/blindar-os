@@ -39,7 +39,9 @@ export function PortalHeader() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'relative py-2 text-sm tracking-wide transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-champagne after:transition-transform after:duration-500',
-                  active ? 'text-white after:scale-x-100' : 'text-prata hover:text-white after:scale-x-0',
+                  active
+                    ? 'text-white after:scale-x-100'
+                    : 'text-prata hover:text-white after:scale-x-0',
                 )}
               >
                 {label}
@@ -51,7 +53,10 @@ export function PortalHeader() {
         <div className="flex items-center gap-2">
           <Link
             href="/portal/solicitar"
-            className={cn(buttonClass({ variant: 'champagne', size: 'sm' }), 'hidden md:inline-flex')}
+            className={cn(
+              buttonClass({ variant: 'champagne', size: 'sm' }),
+              'hidden md:inline-flex',
+            )}
           >
             Solicitar orçamento
           </Link>

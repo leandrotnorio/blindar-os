@@ -227,7 +227,11 @@ export const CATEGORIES: readonly CategoryDef[] = [
       hardwareFinish,
       { kind: 'boolean', id: 'fechadura', label: 'Precisa de fechadura' },
     ],
-    measurement: { widthLabel: 'Largura do vão', heightLabel: 'Altura do vão', requiresOnSiteMeasurement: false },
+    measurement: {
+      widthLabel: 'Largura do vão',
+      heightLabel: 'Altura do vão',
+      requiresOnSiteMeasurement: false,
+    },
   },
   {
     id: 'esquadrias',
@@ -246,13 +250,22 @@ export const CATEGORIES: readonly CategoryDef[] = [
         kind: 'select',
         id: 'folhas',
         label: 'Número de folhas',
-        options: [opt('2', '2 folhas'), opt('3', '3 folhas'), opt('4', '4 folhas'), opt('6', '6 folhas')],
+        options: [
+          opt('2', '2 folhas'),
+          opt('3', '3 folhas'),
+          opt('4', '4 folhas'),
+          opt('6', '6 folhas'),
+        ],
         required: true,
         allowGuidance: true,
       },
       glassColor,
     ],
-    measurement: { widthLabel: 'Largura do vão', heightLabel: 'Altura do vão', requiresOnSiteMeasurement: false },
+    measurement: {
+      widthLabel: 'Largura do vão',
+      heightLabel: 'Altura do vão',
+      requiresOnSiteMeasurement: false,
+    },
   },
   {
     id: 'guarda-corpos',
@@ -304,7 +317,14 @@ export const CATEGORIES: readonly CategoryDef[] = [
       opt('paineis', 'Painéis arquitetônicos'),
     ],
     fields: [
-      { kind: 'number', id: 'pavimentos', label: 'Número de pavimentos', min: 1, max: 80, required: true },
+      {
+        kind: 'number',
+        id: 'pavimentos',
+        label: 'Número de pavimentos',
+        min: 1,
+        max: 80,
+        required: true,
+      },
       glassColor,
     ],
     measurement: {
@@ -340,7 +360,11 @@ export const CATEGORIES: readonly CategoryDef[] = [
         kind: 'select',
         id: 'fixacao',
         label: 'Fixação',
-        options: [opt('colado', 'Colado na parede'), opt('botoes', 'Com botões'), opt('moldura', 'Com moldura')],
+        options: [
+          opt('colado', 'Colado na parede'),
+          opt('botoes', 'Com botões'),
+          opt('moldura', 'Com moldura'),
+        ],
         required: true,
         allowGuidance: true,
       },
@@ -365,7 +389,10 @@ export const CATEGORIES: readonly CategoryDef[] = [
         kind: 'select',
         id: 'sistema',
         label: 'Sistema de abertura',
-        options: [opt('retratil', 'Retrátil (as folhas recolhem para o canto)'), opt('correr', 'De correr')],
+        options: [
+          opt('retratil', 'Retrátil (as folhas recolhem para o canto)'),
+          opt('correr', 'De correr'),
+        ],
         required: true,
         allowGuidance: true,
       },
@@ -376,7 +403,8 @@ export const CATEGORIES: readonly CategoryDef[] = [
       heightLabel: 'Altura do vão',
       requiresOnSiteMeasurement: true,
     },
-    technicalNote: 'Envidraçamentos sempre passam por medição técnica no local antes da fabricação.',
+    technicalNote:
+      'Envidraçamentos sempre passam por medição técnica no local antes da fabricação.',
   },
 ];
 

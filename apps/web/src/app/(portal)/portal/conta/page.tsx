@@ -15,7 +15,11 @@ export default async function AccountPage() {
   return (
     <div className="flex flex-col gap-8">
       <DataSourceNotice source={profile.source} />
-      <PageHeader eyebrow="Minha conta" title="Seus dados" description="Mantenha seus dados atualizados para receber as propostas e avisos." />
+      <PageHeader
+        eyebrow="Minha conta"
+        title="Seus dados"
+        description="Mantenha seus dados atualizados para receber as propostas e avisos."
+      />
 
       <Card className="p-5 sm:p-6">
         <h2 className="mb-5 font-display text-2xl font-medium">Dados pessoais e da empresa</h2>
@@ -37,14 +41,20 @@ export default async function AccountPage() {
         <Card className="flex flex-col gap-4 p-5 sm:p-6">
           <h2 className="font-display text-2xl font-medium">Privacidade (LGPD)</h2>
           <p className="text-sm text-ink-muted">
-            Você pode pedir uma cópia dos seus dados ou a exclusão da conta. Alguns registros, como propostas
-            aceitas e documentos fiscais, são mantidos pelo prazo exigido em lei.
+            Você pode pedir uma cópia dos seus dados ou a exclusão da conta. Alguns registros, como
+            propostas aceitas e documentos fiscais, são mantidos pelo prazo exigido em lei.
           </p>
           <ul className="flex flex-col gap-1 text-sm">
-            <AccountLink href="/portal/atendimento?assunto=dados" icon={<Download aria-hidden className="size-4" />}>
+            <AccountLink
+              href="/portal/atendimento?assunto=dados"
+              icon={<Download aria-hidden className="size-4" />}
+            >
               Solicitar cópia dos meus dados
             </AccountLink>
-            <AccountLink href="/portal/atendimento?assunto=exclusao" icon={<Trash2 aria-hidden className="size-4" />}>
+            <AccountLink
+              href="/portal/atendimento?assunto=exclusao"
+              icon={<Trash2 aria-hidden className="size-4" />}
+            >
               Solicitar exclusão da conta
             </AccountLink>
           </ul>
@@ -54,7 +64,15 @@ export default async function AccountPage() {
   );
 }
 
-function AccountLink({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
+function AccountLink({
+  href,
+  icon,
+  children,
+}: {
+  href: string;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <li>
       <a href={href} className="flex min-h-11 items-center gap-3 text-azul hover:underline">

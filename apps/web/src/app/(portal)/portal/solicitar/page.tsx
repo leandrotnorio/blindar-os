@@ -38,7 +38,10 @@ export default function RequestCategoryPage() {
                 <p className="flex-1 text-sm text-ink-muted">{category.description}</p>
                 <span className="mt-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-azul">
                   Começar
-                  <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight
+                    aria-hidden
+                    className="size-3.5 transition-transform group-hover:translate-x-1"
+                  />
                 </span>
               </div>
             </Link>

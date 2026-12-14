@@ -37,7 +37,10 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
   // Encerrados mostram o caminho real; os demais, o fluxo completo esperado
   const closed = quote.status === 'RECUSADO' || quote.status === 'CANCELADO';
   const timeline: ClientQuoteStatus[] = closed
-    ? [...quote.timeline.map((step) => step.status).filter((status) => status !== quote.status), quote.status]
+    ? [
+        ...quote.timeline.map((step) => step.status).filter((status) => status !== quote.status),
+        quote.status,
+      ]
     : [...CLIENT_STATUS_TIMELINE];
   const currentStep = STEP_ALIAS[quote.status] ?? quote.status;
   const hasPrice = quote.total !== undefined;
@@ -88,7 +91,10 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
             const isCurrent = status === currentStep;
             const done = at !== undefined && !isCurrent;
             return (
-              <li key={status} className="flex items-center gap-3 md:flex-1 md:flex-col md:items-start md:gap-2">
+              <li
+                key={status}
+                className="flex items-center gap-3 md:flex-1 md:flex-col md:items-start md:gap-2"
+              >
                 <div className="flex items-center md:w-full">
                   <span
                     className={cn(
@@ -101,11 +107,19 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
                     {done ? <Check aria-hidden className="size-4" /> : index + 1}
                   </span>
                   {index < timeline.length - 1 ? (
-                    <span aria-hidden className={cn('hidden h-px flex-1 md:block', done ? 'bg-azul' : 'bg-line')} />
+                    <span
+                      aria-hidden
+                      className={cn('hidden h-px flex-1 md:block', done ? 'bg-azul' : 'bg-line')}
+                    />
                   ) : null}
                 </div>
                 <div className="flex flex-col md:pr-4">
-                  <span className={cn('text-sm', isCurrent ? 'font-semibold text-ink' : done ? 'text-ink' : 'text-ink-muted')}>
+                  <span
+                    className={cn(
+                      'text-sm',
+                      isCurrent ? 'font-semibold text-ink' : done ? 'text-ink' : 'text-ink-muted',
+                    )}
+                  >
                     {CLIENT_STATUS_LABEL[isCurrent ? quote.status : status]}
                   </span>
                   {at ? <span className="text-xs text-ink-muted">{formatDateTime(at)}</span> : null}
@@ -122,8 +136,8 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
             <Notice tone="info" title="Medidas preliminares">
               <span className="flex items-start gap-2">
                 <Ruler aria-hidden className="mt-0.5 size-4 shrink-0" />
-                As medidas informadas serão conferidas pela nossa equipe técnica antes da fabricação. A
-                proposta final considera a medição técnica.
+                As medidas informadas serão conferidas pela nossa equipe técnica antes da
+                fabricação. A proposta final considera a medição técnica.
               </span>
             </Notice>
           ) : null}
@@ -134,23 +148,33 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
             </h2>
             <ul className="divide-y divide-line-soft">
               {quote.items.map((item, index) => (
-                <li key={`${item.description}-${index}`} className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:justify-between sm:px-6">
+                <li
+                  key={`${item.description}-${index}`}
+                  className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:justify-between sm:px-6"
+                >
                   <div className="flex flex-col gap-2">
                     <p className="font-medium text-ink">
                       {item.quantity > 1 ? `${item.quantity} × ` : ''}
                       {item.description}
                     </p>
-                    {item.measures ? <p className="text-sm text-ink-muted">Medidas: {item.measures}</p> : null}
+                    {item.measures ? (
+                      <p className="text-sm text-ink-muted">Medidas: {item.measures}</p>
+                    ) : null}
                     <ul className="flex flex-wrap gap-2">
                       {item.specs.map((spec) => (
-                        <li key={spec} className="rounded-full bg-mineral px-3 py-1 text-xs text-carvao">
+                        <li
+                          key={spec}
+                          className="rounded-full bg-mineral px-3 py-1 text-xs text-carvao"
+                        >
                           {spec}
                         </li>
                       ))}
                     </ul>
                   </div>
                   {hasPrice ? (
-                    <span className="shrink-0 font-semibold text-ink">{formatMoney(item.total)}</span>
+                    <span className="shrink-0 font-semibold text-ink">
+                      {formatMoney(item.total)}
+                    </span>
                   ) : null}
                 </li>
               ))}
@@ -161,7 +185,10 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
             <Card className="p-5 sm:p-6">
               <h2 className="font-display text-2xl font-medium">Condições</h2>
               <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                <Detail label="Serviços incluídos" value={quote.servicesIncluded.join(', ') || '—'} />
+                <Detail
+                  label="Serviços incluídos"
+                  value={quote.servicesIncluded.join(', ') || '—'}
+                />
                 <Detail label="Condições de pagamento" value={quote.paymentTerms} />
                 <Detail label="Prazo estimado" value={quote.deliveryEstimate} />
                 <Detail label="Garantia" value={quote.warranty} />
@@ -175,10 +202,16 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
           <Card className="flex flex-col gap-5 p-5 sm:p-6">
             {hasPrice ? (
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">Valor total</span>
-                <span className="font-display text-4xl font-medium text-ink">{formatMoney(quote.total)}</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                  Valor total
+                </span>
+                <span className="font-display text-4xl font-medium text-ink">
+                  {formatMoney(quote.total)}
+                </span>
                 {quote.validUntil ? (
-                  <span className="text-sm text-ink-muted">Proposta válida até {formatDate(quote.validUntil)}</span>
+                  <span className="text-sm text-ink-muted">
+                    Proposta válida até {formatDate(quote.validUntil)}
+                  </span>
                 ) : null}
               </div>
             ) : (
@@ -197,13 +230,19 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
             ) : null}
 
             {quote.canDecide && !quote.decision ? (
-              <QuoteDecision quoteId={quote.id} quoteNumber={quote.number} demo={source === 'demo'} />
+              <QuoteDecision
+                quoteId={quote.id}
+                quoteNumber={quote.number}
+                demo={source === 'demo'}
+              />
             ) : null}
 
             {quote.decision ? (
               <Notice tone={quote.decision.kind === 'APROVADO' ? 'success' : 'info'}>
-                {quote.decision.kind === 'APROVADO' ? 'Você aprovou esta proposta' : 'Você recusou esta proposta'} em{' '}
-                {formatDateTime(quote.decision.at)}.
+                {quote.decision.kind === 'APROVADO'
+                  ? 'Você aprovou esta proposta'
+                  : 'Você recusou esta proposta'}{' '}
+                em {formatDateTime(quote.decision.at)}.
               </Notice>
             ) : null}
           </Card>

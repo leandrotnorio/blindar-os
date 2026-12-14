@@ -5,23 +5,25 @@ const phone = z
   .trim()
   .regex(/^\(?\d{2}\)?\s?9?\d{4}-?\d{4}$/, 'Use o formato (11) 90000-0000.');
 
-export const profileSchema = z.object({
-  name: z.string().trim().min(3, 'Informe seu nome completo.').max(120),
-  phone,
-  isCompany: z.boolean(),
-  legalName: z.string().trim().max(160),
-  cnpj: z.string().trim().max(18),
-}).superRefine((data, ctx) => {
-  if (!data.isCompany) {
-    return;
-  }
-  if (data.legalName.length < 3) {
-    ctx.addIssue({ code: 'custom', path: ['legalName'], message: 'Informe a razão social.' });
-  }
-  if (data.cnpj.replace(/\D/g, '').length !== 14) {
-    ctx.addIssue({ code: 'custom', path: ['cnpj'], message: 'CNPJ deve ter 14 números.' });
-  }
-});
+export const profileSchema = z
+  .object({
+    name: z.string().trim().min(3, 'Informe seu nome completo.').max(120),
+    phone,
+    isCompany: z.boolean(),
+    legalName: z.string().trim().max(160),
+    cnpj: z.string().trim().max(18),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.isCompany) {
+      return;
+    }
+    if (data.legalName.length < 3) {
+      ctx.addIssue({ code: 'custom', path: ['legalName'], message: 'Informe a razão social.' });
+    }
+    if (data.cnpj.replace(/\D/g, '').length !== 14) {
+      ctx.addIssue({ code: 'custom', path: ['cnpj'], message: 'CNPJ deve ter 14 números.' });
+    }
+  });
 export type ProfileForm = z.infer<typeof profileSchema>;
 
 export const supportSchema = z.object({

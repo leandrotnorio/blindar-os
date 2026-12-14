@@ -21,8 +21,18 @@ const entradas = [
 export default function HomePage() {
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-grafite">
-      <Image src="/categorias/fachadas.jpg" alt="" fill priority sizes="100vw" className="object-cover opacity-20" />
-      <div aria-hidden className="absolute inset-0 bg-linear-to-b from-grafite/60 via-grafite/80 to-grafite" />
+      <Image
+        src="/categorias/fachadas.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover opacity-20"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-linear-to-b from-grafite/60 via-grafite/80 to-grafite"
+      />
 
       <main className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-12 px-6 py-16">
         <Logo className="h-14 w-auto self-start sm:h-16" priority />
@@ -44,7 +54,10 @@ export default function HomePage() {
                 <div className="flex flex-col gap-1">
                   <span className="flex items-center gap-2 font-display text-3xl text-mineral">
                     {titulo}
-                    <ArrowRight aria-hidden className="size-5 transition-transform group-hover:translate-x-1" />
+                    <ArrowRight
+                      aria-hidden
+                      className="size-5 transition-transform group-hover:translate-x-1"
+                    />
                   </span>
                   <span className="text-sm text-prata">{descricao}</span>
                 </div>

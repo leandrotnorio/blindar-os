@@ -25,7 +25,14 @@ const FILTERS: Filter[] = [
   {
     id: 'andamento',
     label: 'Em andamento',
-    statuses: ['RECEBIDA', 'PRECISA_INFORMACOES', 'EM_ANALISE', 'MEDICAO', 'APROVADO', 'EM_EXECUCAO'],
+    statuses: [
+      'RECEBIDA',
+      'PRECISA_INFORMACOES',
+      'EM_ANALISE',
+      'MEDICAO',
+      'APROVADO',
+      'EM_EXECUCAO',
+    ],
   },
   { id: 'encerrados', label: 'Encerrados', statuses: ['CONCLUIDO', 'RECUSADO', 'CANCELADO'] },
 ];
@@ -59,7 +66,11 @@ export default async function QuotesPage({
             return (
               <li key={filter.id}>
                 <Link
-                  href={filter.id === 'todos' ? '/portal/orcamentos' : `/portal/orcamentos?filtro=${filter.id}`}
+                  href={
+                    filter.id === 'todos'
+                      ? '/portal/orcamentos'
+                      : `/portal/orcamentos?filtro=${filter.id}`
+                  }
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
                     'flex min-h-10 items-center rounded-full border px-4 text-sm transition-colors',

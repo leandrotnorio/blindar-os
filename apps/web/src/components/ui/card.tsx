@@ -10,7 +10,11 @@ export function Card({
   className?: string;
   as?: 'section' | 'article' | 'div';
 }) {
-  return <Tag className={cn('rounded-card border border-line-soft bg-surface', className)}>{children}</Tag>;
+  return (
+    <Tag className={cn('rounded-card border border-line-soft bg-surface', className)}>
+      {children}
+    </Tag>
+  );
 }
 
 export function PageHeader({
@@ -86,7 +90,10 @@ export function Notice({
     danger: 'border-danger/30 bg-danger-soft text-danger',
   };
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('rounded-card border px-4 py-3 text-sm', tones[tone])}>
+    <div
+      role={tone === 'danger' ? 'alert' : 'status'}
+      className={cn('rounded-card border px-4 py-3 text-sm', tones[tone])}
+    >
       {title ? <p className="font-semibold">{title}</p> : null}
       <div className={cn(title && 'mt-0.5')}>{children}</div>
     </div>

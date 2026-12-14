@@ -16,7 +16,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           className="object-cover opacity-30"
           priority
         />
-        <div aria-hidden className="absolute inset-0 bg-linear-to-t from-grafite via-grafite/70 to-grafite/40" />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-linear-to-t from-grafite via-grafite/70 to-grafite/40"
+        />
         <Link href="/" className="relative w-fit" aria-label="Blindar Vidros">
           <Logo className="h-12 w-auto" priority />
         </Link>

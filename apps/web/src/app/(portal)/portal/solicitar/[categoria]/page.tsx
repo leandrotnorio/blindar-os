@@ -20,7 +20,11 @@ export async function generateMetadata({
   return { title: getCategory(categoria)?.name ?? 'Solicitar orçamento' };
 }
 
-export default async function RequestFormPage({ params }: { params: Promise<{ categoria: string }> }) {
+export default async function RequestFormPage({
+  params,
+}: {
+  params: Promise<{ categoria: string }>;
+}) {
   const { categoria } = await params;
   const category = getCategory(categoria);
   if (!category) {
@@ -35,7 +39,11 @@ export default async function RequestFormPage({ params }: { params: Promise<{ ca
       >
         <ArrowLeft aria-hidden className="size-4" /> Trocar categoria
       </Link>
-      <PageHeader eyebrow="Novo orçamento" title={category.name} description={category.description} />
+      <PageHeader
+        eyebrow="Novo orçamento"
+        title={category.name}
+        description={category.description}
+      />
       <RequestWizard categoryId={category.id} demo={isPortalDemo} />
     </div>
   );

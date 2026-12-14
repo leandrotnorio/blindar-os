@@ -12,8 +12,7 @@ const variants: Record<Variant, string> = {
   primary:
     'bg-azul text-white hover:bg-brand-700 hover:shadow-[0_14px_30px_-14px_rgba(18,61,90,0.7)]',
   secondary: 'border border-grafite text-grafite hover:bg-grafite hover:text-mineral',
-  champagne:
-    'bg-champagne text-grafite hover:shadow-[0_14px_30px_-14px_rgba(198,179,138,0.9)]',
+  champagne: 'bg-champagne text-grafite hover:shadow-[0_14px_30px_-14px_rgba(198,179,138,0.9)]',
   ghost: 'text-azul hover:bg-brand-50',
   danger: 'border border-danger text-danger hover:bg-danger hover:text-white',
 };
@@ -42,7 +41,11 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & StyleProps) {
   return (
-    <button type={type} className={cn(buttonClass({ variant, size, block }), className)} {...props} />
+    <button
+      type={type}
+      className={cn(buttonClass({ variant, size, block }), className)}
+      {...props}
+    />
   );
 }
 

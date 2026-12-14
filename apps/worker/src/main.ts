@@ -64,7 +64,10 @@ const workers = Object.entries(processors).map(
 
 for (const worker of workers) {
   worker.on('failed', (job, error) => {
-    logger.error({ queue: worker.name, jobId: job?.id, jobName: job?.name, err: error }, 'Job falhou');
+    logger.error(
+      { queue: worker.name, jobId: job?.id, jobName: job?.name, err: error },
+      'Job falhou',
+    );
   });
 }
 

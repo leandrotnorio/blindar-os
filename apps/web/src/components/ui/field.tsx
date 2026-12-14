@@ -52,7 +52,8 @@ export function Field({
 
 /** Liga o campo à dica e ao erro para leitores de tela. */
 export function describedBy(id: string, hint?: string, error?: string) {
-  return [hint && !error ? `${id}-dica` : null, error ? `${id}-erro` : null]
-    .filter(Boolean)
-    .join(' ') || undefined;
+  return (
+    [hint && !error ? `${id}-dica` : null, error ? `${id}-erro` : null].filter(Boolean).join(' ') ||
+    undefined
+  );
 }

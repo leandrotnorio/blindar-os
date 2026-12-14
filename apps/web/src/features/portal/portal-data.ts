@@ -36,7 +36,8 @@ async function apiGet<T>(path: string): Promise<T | null> {
 }
 
 function toSummary(quote: PortalQuoteDetail): PortalQuoteSummary {
-  const { id, number, title, categoryId, status, requestedAt, updatedAt, total, validUntil } = quote;
+  const { id, number, title, categoryId, status, requestedAt, updatedAt, total, validUntil } =
+    quote;
   return { id, number, title, categoryId, status, requestedAt, updatedAt, total, validUntil };
 }
 

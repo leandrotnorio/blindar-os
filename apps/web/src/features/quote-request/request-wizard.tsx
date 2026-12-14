@@ -46,7 +46,8 @@ const PLACEHOLDER_ADDRESS = {
   state: 'SP',
 };
 
-const decimal = (value: unknown) => (typeof value === 'string' ? value.replace(',', '.').trim() : value);
+const decimal = (value: unknown) =>
+  typeof value === 'string' ? value.replace(',', '.').trim() : value;
 
 function defaultValues(category: CategoryDef): QuoteRequestInput {
   const details: Record<string, string | boolean> = {};
@@ -93,7 +94,8 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
     defaultValues: defaultValues(category),
     mode: 'onTouched',
   });
-  const { register, control, watch, setError, clearErrors, getValues, handleSubmit, formState } = form;
+  const { register, control, watch, setError, clearErrors, getValues, handleSubmit, formState } =
+    form;
   const items = useFieldArray({ control, name: 'items' });
 
   const [step, setStep] = useState(0);
@@ -194,9 +196,18 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
       {/* Etapas */}
       <ol className="grid grid-cols-4 gap-2" aria-label="Etapas da solicitação">
         {STEPS.map((label, index) => (
-          <li key={label} className="flex flex-col gap-2" aria-current={index === step ? 'step' : undefined}>
+          <li
+            key={label}
+            className="flex flex-col gap-2"
+            aria-current={index === step ? 'step' : undefined}
+          >
             <span className={cn('h-1 rounded-full', index <= step ? 'bg-azul' : 'bg-line')} />
-            <span className={cn('text-[11px] font-semibold uppercase tracking-[0.12em]', index === step ? 'text-ink' : 'text-ink-muted')}>
+            <span
+              className={cn(
+                'text-[11px] font-semibold uppercase tracking-[0.12em]',
+                index === step ? 'text-ink' : 'text-ink-muted',
+              )}
+            >
               <span className="sm:hidden">{index === step ? label : index + 1}</span>
               <span className="hidden sm:inline">{label}</span>
             </span>
@@ -211,7 +222,10 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
 
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-3 text-sm font-medium text-ink">
-              {category.typeLabel} <span className="text-danger" aria-hidden>*</span>
+              {category.typeLabel}{' '}
+              <span className="text-danger" aria-hidden>
+                *
+              </span>
             </legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {category.types.map((type) => (
@@ -219,7 +233,12 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
                   key={type.value}
                   className="flex min-h-14 cursor-pointer items-center gap-3 rounded-card border border-line bg-surface px-4 text-sm transition-colors has-[:checked]:border-azul has-[:checked]:bg-brand-50"
                 >
-                  <input type="radio" value={type.value} {...register('type')} className="size-4 accent-azul" />
+                  <input
+                    type="radio"
+                    value={type.value}
+                    {...register('type')}
+                    className="size-4 accent-azul"
+                  />
                   {type.label}
                 </label>
               ))}
@@ -232,7 +251,12 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
           </fieldset>
 
           <Field label="Tipo de ambiente" htmlFor="environment" error={err('environment')} required>
-            <select id="environment" {...register('environment')} aria-invalid={err('environment') ? true : undefined} className={fieldClass}>
+            <select
+              id="environment"
+              {...register('environment')}
+              aria-invalid={err('environment') ? true : undefined}
+              className={fieldClass}
+            >
               <option value="">Selecione</option>
               {ENVIRONMENTS.map((environment) => (
                 <option key={environment.value} value={environment.value}>
@@ -249,18 +273,34 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
               const error = err(path);
               if (field.kind === 'boolean') {
                 return (
-                  <label key={field.id} className="flex cursor-pointer items-start gap-3 text-sm sm:col-span-2">
-                    <input type="checkbox" {...register(path)} className="mt-0.5 size-5 shrink-0 accent-azul" />
+                  <label
+                    key={field.id}
+                    className="flex cursor-pointer items-start gap-3 text-sm sm:col-span-2"
+                  >
+                    <input
+                      type="checkbox"
+                      {...register(path)}
+                      className="mt-0.5 size-5 shrink-0 accent-azul"
+                    />
                     <span>
                       {field.label}
-                      {field.help ? <span className="block text-xs text-ink-muted">{field.help}</span> : null}
+                      {field.help ? (
+                        <span className="block text-xs text-ink-muted">{field.help}</span>
+                      ) : null}
                     </span>
                   </label>
                 );
               }
               if (field.kind === 'number') {
                 return (
-                  <Field key={field.id} label={field.label} htmlFor={id} error={error} hint={field.help} required={field.required}>
+                  <Field
+                    key={field.id}
+                    label={field.label}
+                    htmlFor={id}
+                    error={error}
+                    hint={field.help}
+                    required={field.required}
+                  >
                     <input
                       id={id}
                       type="number"
@@ -276,7 +316,14 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
                 );
               }
               return (
-                <Field key={field.id} label={field.label} htmlFor={id} error={error} hint={field.help} required={field.required}>
+                <Field
+                  key={field.id}
+                  label={field.label}
+                  htmlFor={id}
+                  error={error}
+                  hint={field.help}
+                  required={field.required}
+                >
                   <select
                     id={id}
                     {...register(path)}
@@ -290,7 +337,9 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
                         {option.label}
                       </option>
                     ))}
-                    {field.allowGuidance ? <option value={TECHNICAL_GUIDANCE}>{TECHNICAL_GUIDANCE_LABEL}</option> : null}
+                    {field.allowGuidance ? (
+                      <option value={TECHNICAL_GUIDANCE}>{TECHNICAL_GUIDANCE_LABEL}</option>
+                    ) : null}
                   </select>
                 </Field>
               );
@@ -303,16 +352,23 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
       {step === 1 ? (
         <div className="flex flex-col gap-6">
           <Notice tone="info" title="Medidas preliminares">
-            As medidas que você informar servem para a primeira análise. Antes da fabricação, nossa equipe confere
-            tudo tecnicamente{onSiteAlways ? ', sempre com medição no local para esta categoria' : ''}.
+            As medidas que você informar servem para a primeira análise. Antes da fabricação, nossa
+            equipe confere tudo tecnicamente
+            {onSiteAlways ? ', sempre com medição no local para esta categoria' : ''}.
           </Notice>
 
           {!onSiteAlways ? (
             <label className="flex cursor-pointer items-start gap-3 rounded-card border border-line bg-surface p-4 text-sm has-[:checked]:border-azul has-[:checked]:bg-brand-50">
-              <input type="checkbox" {...register('needsOnSiteMeasurement')} className="mt-0.5 size-5 shrink-0 accent-azul" />
+              <input
+                type="checkbox"
+                {...register('needsOnSiteMeasurement')}
+                className="mt-0.5 size-5 shrink-0 accent-azul"
+              />
               <span>
                 <span className="font-medium">Não tenho as medidas</span>
-                <span className="block text-xs text-ink-muted">Agendaremos uma medição técnica no local.</span>
+                <span className="block text-xs text-ink-muted">
+                  Agendaremos uma medição técnica no local.
+                </span>
               </span>
             </label>
           ) : null}
@@ -342,13 +398,23 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
                       <Ruler aria-hidden className="size-4 text-azul" /> Peça {index + 1}
                     </span>
                     {items.fields.length > 1 ? (
-                      <Button variant="ghost" size="sm" onClick={() => items.remove(index)} aria-label={`Remover peça ${index + 1}`}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => items.remove(index)}
+                        aria-label={`Remover peça ${index + 1}`}
+                      >
                         <Trash2 aria-hidden className="size-4" />
                       </Button>
                     ) : null}
                   </div>
                   <div className="grid grid-cols-3 gap-3">
-                    <Field label="Qtd." htmlFor={`qtd-${index}`} error={err(`items.${index}.quantity`)} required>
+                    <Field
+                      label="Qtd."
+                      htmlFor={`qtd-${index}`}
+                      error={err(`items.${index}.quantity`)}
+                      required
+                    >
                       <input
                         id={`qtd-${index}`}
                         type="number"
@@ -387,8 +453,17 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
                       />
                     </Field>
                   </div>
-                  <Field label="Identificação (opcional)" htmlFor={`desc-${index}`} hint="Ex.: banheiro da suíte, janela da sala.">
-                    <input id={`desc-${index}`} maxLength={120} {...register(`items.${index}.description`)} className={fieldClass} />
+                  <Field
+                    label="Identificação (opcional)"
+                    htmlFor={`desc-${index}`}
+                    hint="Ex.: banheiro da suíte, janela da sala."
+                  >
+                    <input
+                      id={`desc-${index}`}
+                      maxLength={120}
+                      {...register(`items.${index}.description`)}
+                      className={fieldClass}
+                    />
                   </Field>
                 </Card>
               );
@@ -396,7 +471,9 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
             {items.fields.length < 20 ? (
               <Button
                 variant="secondary"
-                onClick={() => items.append({ quantity: 1, width: '', height: '', description: '' })}
+                onClick={() =>
+                  items.append({ quantity: 1, width: '', height: '', description: '' })
+                }
               >
                 <Plus aria-hidden className="size-4" /> Adicionar outra peça
               </Button>
@@ -409,33 +486,106 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
       {step === 2 ? (
         <div className="flex flex-col gap-6">
           <fieldset className="grid gap-4 sm:grid-cols-6">
-            <legend className="mb-1 font-display text-2xl font-medium sm:col-span-6">Endereço da instalação</legend>
-            <Field label="CEP" htmlFor="cep" error={err('address.cep')} required className="sm:col-span-2">
-              <input id="cep" inputMode="numeric" autoComplete="postal-code" maxLength={9} {...register('address.cep')} className={fieldClass} />
+            <legend className="mb-1 font-display text-2xl font-medium sm:col-span-6">
+              Endereço da instalação
+            </legend>
+            <Field
+              label="CEP"
+              htmlFor="cep"
+              error={err('address.cep')}
+              required
+              className="sm:col-span-2"
+            >
+              <input
+                id="cep"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                maxLength={9}
+                {...register('address.cep')}
+                className={fieldClass}
+              />
             </Field>
-            <Field label="Rua" htmlFor="street" error={err('address.street')} required className="sm:col-span-4">
-              <input id="street" autoComplete="address-line1" {...register('address.street')} className={fieldClass} />
+            <Field
+              label="Rua"
+              htmlFor="street"
+              error={err('address.street')}
+              required
+              className="sm:col-span-4"
+            >
+              <input
+                id="street"
+                autoComplete="address-line1"
+                {...register('address.street')}
+                className={fieldClass}
+              />
             </Field>
-            <Field label="Número" htmlFor="number" error={err('address.number')} required className="sm:col-span-2">
+            <Field
+              label="Número"
+              htmlFor="number"
+              error={err('address.number')}
+              required
+              className="sm:col-span-2"
+            >
               <input id="number" {...register('address.number')} className={fieldClass} />
             </Field>
-            <Field label="Complemento" htmlFor="complement" error={err('address.complement')} className="sm:col-span-4">
-              <input id="complement" autoComplete="address-line2" {...register('address.complement')} className={fieldClass} />
+            <Field
+              label="Complemento"
+              htmlFor="complement"
+              error={err('address.complement')}
+              className="sm:col-span-4"
+            >
+              <input
+                id="complement"
+                autoComplete="address-line2"
+                {...register('address.complement')}
+                className={fieldClass}
+              />
             </Field>
-            <Field label="Bairro" htmlFor="district" error={err('address.district')} required className="sm:col-span-3">
+            <Field
+              label="Bairro"
+              htmlFor="district"
+              error={err('address.district')}
+              required
+              className="sm:col-span-3"
+            >
               <input id="district" {...register('address.district')} className={fieldClass} />
             </Field>
-            <Field label="Cidade" htmlFor="city" error={err('address.city')} required className="sm:col-span-2">
-              <input id="city" autoComplete="address-level2" {...register('address.city')} className={fieldClass} />
+            <Field
+              label="Cidade"
+              htmlFor="city"
+              error={err('address.city')}
+              required
+              className="sm:col-span-2"
+            >
+              <input
+                id="city"
+                autoComplete="address-level2"
+                {...register('address.city')}
+                className={fieldClass}
+              />
             </Field>
-            <Field label="UF" htmlFor="state" error={err('address.state')} required className="sm:col-span-1">
-              <input id="state" autoComplete="address-level1" maxLength={2} {...register('address.state')} className={cn(fieldClass, 'uppercase')} />
+            <Field
+              label="UF"
+              htmlFor="state"
+              error={err('address.state')}
+              required
+              className="sm:col-span-1"
+            >
+              <input
+                id="state"
+                autoComplete="address-level1"
+                maxLength={2}
+                {...register('address.state')}
+                className={cn(fieldClass, 'uppercase')}
+              />
             </Field>
           </fieldset>
 
           <div className="flex flex-col gap-2">
             <h2 className="font-display text-2xl font-medium">Fotos e documentos</h2>
-            <p className="text-sm text-ink-muted">Fotos do local ajudam nossa equipe a entender a obra antes da visita.</p>
+            <p className="text-sm text-ink-muted">
+              Fotos do local ajudam nossa equipe a entender a obra antes da visita.
+            </p>
             <AttachmentsField files={files} onChange={setFiles} />
           </div>
 
@@ -445,7 +595,13 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
             error={err('notes')}
             hint="Conte detalhes da obra, prazos ou dúvidas. Se escolheu orientação técnica, explique o que você imagina."
           >
-            <textarea id="notes" rows={4} maxLength={2000} {...register('notes')} className={fieldClass} />
+            <textarea
+              id="notes"
+              rows={4}
+              maxLength={2000}
+              {...register('notes')}
+              className={fieldClass}
+            />
           </Field>
         </div>
       ) : null}
@@ -455,7 +611,10 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
         <div className="flex flex-col gap-4">
           <Card className="divide-y divide-line-soft">
             <ReviewRow label="Categoria" value={category.name} />
-            <ReviewRow label={category.typeLabel} value={optionLabel(category.types, values.type)} />
+            <ReviewRow
+              label={category.typeLabel}
+              value={optionLabel(category.types, values.type)}
+            />
             <ReviewRow label="Ambiente" value={optionLabel(ENVIRONMENTS, values.environment)} />
             {category.fields.map((field) => {
               const value = values.details?.[field.id];
@@ -473,7 +632,10 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
               label="Peças"
               value={values.items
                 .map((item, index) => {
-                  const measures = item.width && item.height ? `${String(item.width)} × ${String(item.height)} ${values.unit}` : 'medidas na visita técnica';
+                  const measures =
+                    item.width && item.height
+                      ? `${String(item.width)} × ${String(item.height)} ${values.unit}`
+                      : 'medidas na visita técnica';
                   return `${index + 1}. ${String(item.quantity)} un. — ${measures}${item.description ? ` (${item.description})` : ''}`;
                 })
                 .join('\n')}
@@ -482,13 +644,17 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
               label="Endereço"
               value={`${values.address.street}, ${values.address.number}${values.address.complement ? ` — ${values.address.complement}` : ''}\n${values.address.district}, ${values.address.city}/${values.address.state.toUpperCase()} · ${values.address.cep}`}
             />
-            <ReviewRow label="Anexos" value={files.length > 0 ? `${files.length} arquivo(s)` : 'Nenhum'} />
+            <ReviewRow
+              label="Anexos"
+              value={files.length > 0 ? `${files.length} arquivo(s)` : 'Nenhum'}
+            />
             {values.notes ? <ReviewRow label="Observações" value={values.notes} /> : null}
           </Card>
 
           <p className="flex items-start gap-2 text-xs text-ink-muted">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-            Ao enviar, você autoriza a Blindar Vidros a usar estes dados para preparar seu orçamento, conforme nossa{' '}
+            Ao enviar, você autoriza a Blindar Vidros a usar estes dados para preparar seu
+            orçamento, conforme nossa{' '}
             <Link href="/privacidade" className="underline">
               política de privacidade
             </Link>
@@ -525,7 +691,9 @@ function Wizard({ category, demo }: { category: CategoryDef; demo: boolean }) {
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:gap-6">
-      <span className="w-44 shrink-0 text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">{label}</span>
+      <span className="w-44 shrink-0 text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+        {label}
+      </span>
       <span className="whitespace-pre-line text-sm text-ink">{value}</span>
     </div>
   );

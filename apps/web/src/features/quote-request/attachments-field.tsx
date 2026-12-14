@@ -32,22 +32,23 @@ export function AttachmentsField({
     () => files.map((file) => (file.type.startsWith('image/') ? URL.createObjectURL(file) : null)),
     [files],
   );
-  useEffect(
-    () => () => previews.forEach((url) => url && URL.revokeObjectURL(url)),
-    [previews],
-  );
+  useEffect(() => () => previews.forEach((url) => url && URL.revokeObjectURL(url)), [previews]);
 
   function add(list: FileList | null) {
     if (!list) {
       return;
     }
     const incoming = Array.from(list);
-    const rejected = incoming.filter((file) => !isAccepted(file) || file.size > ATTACHMENT_RULES.maxBytes);
+    const rejected = incoming.filter(
+      (file) => !isAccepted(file) || file.size > ATTACHMENT_RULES.maxBytes,
+    );
     const accepted = incoming.filter((file) => !rejected.includes(file));
     const next = [...files, ...accepted].slice(0, ATTACHMENT_RULES.maxFiles);
 
     if (rejected.length > 0) {
-      setError(`Alguns arquivos não foram adicionados. Use fotos (JPG, PNG, WEBP, HEIC) ou PDF de até ${MAX_MB} MB.`);
+      setError(
+        `Alguns arquivos não foram adicionados. Use fotos (JPG, PNG, WEBP, HEIC) ou PDF de até ${MAX_MB} MB.`,
+      );
     } else if (files.length + accepted.length > ATTACHMENT_RULES.maxFiles) {
       setError(`Você pode enviar até ${ATTACHMENT_RULES.maxFiles} arquivos.`);
     } else {
@@ -65,13 +66,16 @@ export function AttachmentsField({
         <Camera aria-hidden className="size-6 text-azul" />
         <span className="text-sm font-medium text-ink">Adicionar fotos ou documentos</span>
         <span className="text-xs text-ink-muted">
-          Fotos do local, desenhos ou projetos. Até {ATTACHMENT_RULES.maxFiles} arquivos de {MAX_MB} MB.
+          Fotos do local, desenhos ou projetos. Até {ATTACHMENT_RULES.maxFiles} arquivos de {MAX_MB}{' '}
+          MB.
         </span>
         <input
           id={inputId}
           type="file"
           multiple
-          accept={[...ATTACHMENT_RULES.acceptedTypes, ...ATTACHMENT_RULES.acceptedExtensions].join(',')}
+          accept={[...ATTACHMENT_RULES.acceptedTypes, ...ATTACHMENT_RULES.acceptedExtensions].join(
+            ',',
+          )}
           className="sr-only"
           onChange={(event) => {
             add(event.target.files);
@@ -91,14 +95,19 @@ export function AttachmentsField({
           {files.map((file, index) => {
             const preview = previews[index];
             return (
-              <li key={`${file.name}-${file.size}-${index}`} className="relative aspect-square overflow-hidden rounded-card border border-line-soft bg-mineral">
+              <li
+                key={`${file.name}-${file.size}-${index}`}
+                className="relative aspect-square overflow-hidden rounded-card border border-line-soft bg-mineral"
+              >
                 {preview ? (
                   // Pré-visualização local (blob:): não passa pelo otimizador de imagens do Next
                   <img src={preview} alt={file.name} className="size-full object-cover" />
                 ) : (
                   <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-center">
                     <FileText aria-hidden className="size-6 text-azul" />
-                    <span className="line-clamp-2 break-all text-[10px] text-ink-muted">{file.name}</span>
+                    <span className="line-clamp-2 break-all text-[10px] text-ink-muted">
+                      {file.name}
+                    </span>
                   </div>
                 )}
                 <button

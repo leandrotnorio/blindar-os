@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  CATEGORY_IDS,
-  ENVIRONMENTS,
-  TECHNICAL_GUIDANCE,
-  type CategoryDef,
-} from './categories';
+import { CATEGORY_IDS, ENVIRONMENTS, TECHNICAL_GUIDANCE, type CategoryDef } from './categories';
 
 export const MEASUREMENT_UNITS = ['cm', 'm', 'mm'] as const;
 export type MeasurementUnit = (typeof MEASUREMENT_UNITS)[number];

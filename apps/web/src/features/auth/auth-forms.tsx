@@ -26,7 +26,14 @@ export function LoginFormCard({ demo }: { demo: boolean }) {
       {({ register }, error) => (
         <>
           <Field label="E-mail" htmlFor="email" error={error('email')} required>
-            <input id="email" type="email" autoComplete="email" {...register('email')} aria-invalid={error('email') ? true : undefined} className={fieldClass} />
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              {...register('email')}
+              aria-invalid={error('email') ? true : undefined}
+              className={fieldClass}
+            />
           </Field>
           <Field label="Senha" htmlFor="password" error={error('password')} required>
             <input
@@ -38,7 +45,10 @@ export function LoginFormCard({ demo }: { demo: boolean }) {
               className={fieldClass}
             />
           </Field>
-          <Link href="/recuperar-senha" className="-mt-2 w-fit text-sm text-azul underline-offset-4 hover:underline">
+          <Link
+            href="/recuperar-senha"
+            className="-mt-2 w-fit text-sm text-azul underline-offset-4 hover:underline"
+          >
             Esqueci minha senha
           </Link>
         </>
@@ -60,20 +70,58 @@ export function SignupFormCard({ demo }: { demo: boolean }) {
       {({ register }, error) => (
         <>
           <Field label="Nome completo" htmlFor="name" error={error('name')} required>
-            <input id="name" autoComplete="name" {...register('name')} aria-invalid={error('name') ? true : undefined} className={fieldClass} />
+            <input
+              id="name"
+              autoComplete="name"
+              {...register('name')}
+              aria-invalid={error('name') ? true : undefined}
+              className={fieldClass}
+            />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="E-mail" htmlFor="email" error={error('email')} required>
-              <input id="email" type="email" autoComplete="email" {...register('email')} aria-invalid={error('email') ? true : undefined} className={fieldClass} />
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                {...register('email')}
+                aria-invalid={error('email') ? true : undefined}
+                className={fieldClass}
+              />
             </Field>
             <Field label="Telefone" htmlFor="phone" error={error('phone')} required>
-              <input id="phone" type="tel" autoComplete="tel" {...register('phone')} aria-invalid={error('phone') ? true : undefined} className={fieldClass} />
+              <input
+                id="phone"
+                type="tel"
+                autoComplete="tel"
+                {...register('phone')}
+                aria-invalid={error('phone') ? true : undefined}
+                className={fieldClass}
+              />
             </Field>
           </div>
-          <Field label="Senha" htmlFor="password" error={error('password')} hint="Pelo menos 12 caracteres. Uma frase fácil de lembrar funciona bem." required>
-            <input id="password" type="password" autoComplete="new-password" {...register('password')} aria-invalid={error('password') ? true : undefined} className={fieldClass} />
+          <Field
+            label="Senha"
+            htmlFor="password"
+            error={error('password')}
+            hint="Pelo menos 12 caracteres. Uma frase fácil de lembrar funciona bem."
+            required
+          >
+            <input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              {...register('password')}
+              aria-invalid={error('password') ? true : undefined}
+              className={fieldClass}
+            />
           </Field>
-          <Field label="Confirme a senha" htmlFor="confirmPassword" error={error('confirmPassword')} required>
+          <Field
+            label="Confirme a senha"
+            htmlFor="confirmPassword"
+            error={error('confirmPassword')}
+            required
+          >
             <input
               id="confirmPassword"
               type="password"
@@ -85,7 +133,11 @@ export function SignupFormCard({ demo }: { demo: boolean }) {
           </Field>
           <div className="flex flex-col gap-1">
             <label className="flex cursor-pointer items-start gap-3 text-sm">
-              <input type="checkbox" {...register('acceptPrivacy')} className="mt-0.5 size-5 shrink-0 accent-azul" />
+              <input
+                type="checkbox"
+                {...register('acceptPrivacy')}
+                className="mt-0.5 size-5 shrink-0 accent-azul"
+              />
               <span>
                 Li e aceito a{' '}
                 <Link href="/privacidade" className="text-azul underline" target="_blank">
@@ -118,7 +170,14 @@ export function RecoverFormCard({ demo }: { demo: boolean }) {
     >
       {({ register }, error) => (
         <Field label="E-mail da conta" htmlFor="email" error={error('email')} required>
-          <input id="email" type="email" autoComplete="email" {...register('email')} aria-invalid={error('email') ? true : undefined} className={fieldClass} />
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            {...register('email')}
+            aria-invalid={error('email') ? true : undefined}
+            className={fieldClass}
+          />
         </Field>
       )}
     </SimpleForm>

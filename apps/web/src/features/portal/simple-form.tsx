@@ -1,7 +1,13 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { useForm, type DefaultValues, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form';
+import {
+  useForm,
+  type DefaultValues,
+  type FieldValues,
+  type Path,
+  type UseFormReturn,
+} from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -48,7 +54,10 @@ export function SimpleForm<T extends FieldValues>({
       return;
     }
     if (demo) {
-      setResult({ tone: 'info', text: 'Modo de demonstração: os dados estão corretos, mas nada foi enviado.' });
+      setResult({
+        tone: 'info',
+        text: 'Modo de demonstração: os dados estão corretos, mas nada foi enviado.',
+      });
       return;
     }
     const response = await send(endpoint, values, method);

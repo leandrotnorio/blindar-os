@@ -45,11 +45,19 @@ export function ProjectCard({ project }: { project: PortalProject }) {
               >
                 {stage.done ? <Check aria-hidden className="size-3.5" /> : null}
               </span>
-              <span className={cn('flex-1', stage.done || isCurrent ? 'text-ink' : 'text-ink-muted', isCurrent && 'font-semibold')}>
+              <span
+                className={cn(
+                  'flex-1',
+                  stage.done || isCurrent ? 'text-ink' : 'text-ink-muted',
+                  isCurrent && 'font-semibold',
+                )}
+              >
                 {stage.label}
                 {isCurrent ? <span className="sr-only"> (etapa atual)</span> : null}
               </span>
-              {stage.at ? <span className="text-xs text-ink-muted">{formatDate(stage.at)}</span> : null}
+              {stage.at ? (
+                <span className="text-xs text-ink-muted">{formatDate(stage.at)}</span>
+              ) : null}
             </li>
           );
         })}

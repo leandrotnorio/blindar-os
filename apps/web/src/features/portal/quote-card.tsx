@@ -17,7 +17,9 @@ export function QuoteCard({ quote }: { quote: PortalQuoteSummary }) {
           <StatusBadge status={quote.status} />
           <span className="text-xs text-ink-muted">{quote.number}</span>
         </div>
-        <p className="truncate font-display text-xl font-medium leading-tight text-ink">{quote.title}</p>
+        <p className="truncate font-display text-xl font-medium leading-tight text-ink">
+          {quote.title}
+        </p>
         <p className="text-xs text-ink-muted">
           {category?.name ?? 'Projeto'} · Solicitado em {formatDate(quote.requestedAt)}
         </p>
@@ -28,7 +30,10 @@ export function QuoteCard({ quote }: { quote: PortalQuoteSummary }) {
         ) : (
           <span className="text-xs text-ink-muted">Valor em preparo</span>
         )}
-        <ChevronRight aria-hidden className="size-5 text-ink-muted transition-transform group-hover:translate-x-0.5" />
+        <ChevronRight
+          aria-hidden
+          className="size-5 text-ink-muted transition-transform group-hover:translate-x-0.5"
+        />
       </div>
     </Link>
   );

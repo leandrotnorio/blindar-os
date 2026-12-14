@@ -28,7 +28,10 @@ const boxValido: QuoteRequestInput = {
   address: endereco,
 };
 
-function mensagens(result: { success: boolean; error?: { issues: { path: (string | number)[] }[] } }) {
+function mensagens(result: {
+  success: boolean;
+  error?: { issues: { path: (string | number)[] }[] };
+}) {
   return result.error?.issues.map((issue) => issue.path.join('.')) ?? [];
 }
 
@@ -118,12 +121,17 @@ describe('buildQuoteRequestSchema', () => {
       address: endereco,
     };
     expect(
-      schemaFor('fachadas').safeParse({ ...base, details: { pavimentos: '3', corVidro: 'incolor' } })
-        .success,
+      schemaFor('fachadas').safeParse({
+        ...base,
+        details: { pavimentos: '3', corVidro: 'incolor' },
+      }).success,
     ).toBe(true);
     expect(
       mensagens(
-        schemaFor('fachadas').safeParse({ ...base, details: { pavimentos: '0', corVidro: 'incolor' } }),
+        schemaFor('fachadas').safeParse({
+          ...base,
+          details: { pavimentos: '0', corVidro: 'incolor' },
+        }),
       ),
     ).toContain('details.pavimentos');
   });

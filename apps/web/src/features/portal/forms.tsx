@@ -2,15 +2,16 @@
 
 import { Field, describedBy, fieldClass } from '@/components/ui/field';
 import { SimpleForm } from './simple-form';
-import {
-  profileSchema,
-  supportSchema,
-  type ProfileForm,
-  type SupportForm,
-} from './schemas';
+import { profileSchema, supportSchema, type ProfileForm, type SupportForm } from './schemas';
 import type { PortalProfile } from './types';
 
-export function ProfileFormCard({ profile, demo }: { profile: PortalProfile | null; demo: boolean }) {
+export function ProfileFormCard({
+  profile,
+  demo,
+}: {
+  profile: PortalProfile | null;
+  demo: boolean;
+}) {
   return (
     <SimpleForm<ProfileForm>
       schema={profileSchema}
@@ -31,10 +32,23 @@ export function ProfileFormCard({ profile, demo }: { profile: PortalProfile | nu
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nome completo" htmlFor="name" error={error('name')} required>
-              <input id="name" autoComplete="name" {...register('name')} aria-invalid={error('name') ? true : undefined} className={fieldClass} />
+              <input
+                id="name"
+                autoComplete="name"
+                {...register('name')}
+                aria-invalid={error('name') ? true : undefined}
+                className={fieldClass}
+              />
             </Field>
             <Field label="Telefone" htmlFor="phone" error={error('phone')} required>
-              <input id="phone" type="tel" autoComplete="tel" {...register('phone')} aria-invalid={error('phone') ? true : undefined} className={fieldClass} />
+              <input
+                id="phone"
+                type="tel"
+                autoComplete="tel"
+                {...register('phone')}
+                aria-invalid={error('phone') ? true : undefined}
+                className={fieldClass}
+              />
             </Field>
             <Field
               label="E-mail"
@@ -61,7 +75,12 @@ export function ProfileFormCard({ profile, demo }: { profile: PortalProfile | nu
           {watch('isCompany') ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Razão social" htmlFor="legalName" error={error('legalName')} required>
-                <input id="legalName" autoComplete="organization" {...register('legalName')} className={fieldClass} />
+                <input
+                  id="legalName"
+                  autoComplete="organization"
+                  {...register('legalName')}
+                  className={fieldClass}
+                />
               </Field>
               <Field label="CNPJ" htmlFor="cnpj" error={error('cnpj')} required>
                 <input id="cnpj" inputMode="numeric" {...register('cnpj')} className={fieldClass} />
@@ -94,7 +113,12 @@ export function SupportFormCard({
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Assunto" htmlFor="subject" error={error('subject')} required>
-              <select id="subject" {...register('subject')} aria-invalid={error('subject') ? true : undefined} className={fieldClass}>
+              <select
+                id="subject"
+                {...register('subject')}
+                aria-invalid={error('subject') ? true : undefined}
+                className={fieldClass}
+              >
                 <option value="">Selecione</option>
                 <option value="orcamento">Dúvida sobre um orçamento</option>
                 <option value="projeto">Andamento de um projeto</option>
@@ -103,12 +127,28 @@ export function SupportFormCard({
                 <option value="outro">Outro assunto</option>
               </select>
             </Field>
-            <Field label="Número do orçamento (opcional)" htmlFor="quoteNumber" error={error('quoteNumber')}>
-              <input id="quoteNumber" {...register('quoteNumber')} className={fieldClass} placeholder="Ex.: BV-2027-000123" />
+            <Field
+              label="Número do orçamento (opcional)"
+              htmlFor="quoteNumber"
+              error={error('quoteNumber')}
+            >
+              <input
+                id="quoteNumber"
+                {...register('quoteNumber')}
+                className={fieldClass}
+                placeholder="Ex.: BV-2027-000123"
+              />
             </Field>
           </div>
           <Field label="Mensagem" htmlFor="message" error={error('message')} required>
-            <textarea id="message" rows={5} maxLength={2000} {...register('message')} aria-invalid={error('message') ? true : undefined} className={fieldClass} />
+            <textarea
+              id="message"
+              rows={5}
+              maxLength={2000}
+              {...register('message')}
+              aria-invalid={error('message') ? true : undefined}
+              className={fieldClass}
+            />
           </Field>
         </>
       )}
