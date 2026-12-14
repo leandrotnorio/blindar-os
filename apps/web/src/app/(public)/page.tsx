@@ -22,7 +22,9 @@ export default function HomePage() {
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col justify-center gap-10 px-6 py-16">
       <header className="flex flex-col gap-4">
         <Wordmark subtitle="BLINDAR OS" />
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Como você quer entrar?</h1>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          Como você quer entrar?
+        </h1>
       </header>
 
       <ul className="grid gap-4 sm:grid-cols-2">

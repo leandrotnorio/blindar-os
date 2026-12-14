@@ -48,14 +48,14 @@ Depois de subir:
 
 ## Comandos
 
-| Comando | O que faz |
-| --- | --- |
-| `pnpm dev` | Sobe web, API e worker em modo desenvolvimento |
-| `pnpm lint` | ESLint em todos os pacotes |
-| `pnpm typecheck` | Checagem de tipos TypeScript |
-| `pnpm test` | Testes unitários |
-| `pnpm test:e2e` | Testes E2E da API |
-| `pnpm build` | Build de produção |
+| Comando          | O que faz                                      |
+| ---------------- | ---------------------------------------------- |
+| `pnpm dev`       | Sobe web, API e worker em modo desenvolvimento |
+| `pnpm lint`      | ESLint em todos os pacotes                     |
+| `pnpm typecheck` | Checagem de tipos TypeScript                   |
+| `pnpm test`      | Testes unitários                               |
+| `pnpm test:e2e`  | Testes E2E da API                              |
+| `pnpm build`     | Build de produção                              |
 
 ## Regras do projeto
 
