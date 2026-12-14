@@ -15,7 +15,8 @@ describe('loadEnv', () => {
   });
 
   it('falha quando uma variável obrigatória está ausente', () => {
-    const { DATABASE_URL: _ausente, ...semBanco } = valido;
+    const semBanco: NodeJS.ProcessEnv = { ...valido };
+    delete semBanco.DATABASE_URL;
     expect(() => loadEnv(semBanco)).toThrow(/DATABASE_URL/);
   });
 
