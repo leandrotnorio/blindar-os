@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FileText, FolderKanban, Headset, House, Plus, UserRound } from 'lucide-react';
 import { Logo } from '@/components/brand/wordmark';
+import { LogoutButton } from '@/features/auth/logout-button';
 import { buttonClass } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
@@ -70,6 +71,10 @@ export function PortalHeader() {
           >
             <UserRound aria-hidden className="size-5" />
           </Link>
+          <LogoutButton
+            label="Sair"
+            className="hidden min-h-11 rounded-full px-3 text-sm text-prata transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
+          />
         </div>
       </div>
     </header>

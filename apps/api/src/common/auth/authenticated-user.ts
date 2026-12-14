@@ -1,17 +1,21 @@
 import type { Permission, Role } from '@blindar/contracts';
 
 /**
- * Usuário anexado à requisição pela autenticação (implementada na Etapa 2).
- * As permissões são resolvidas no servidor a partir dos perfis; nunca vêm do cliente.
+ * Usuário anexado à requisição pelo AuthenticationGuard. As permissões são
+ * resolvidas no servidor a partir dos perfis gravados no banco; nunca vêm do cliente.
  */
 export interface AuthenticatedUser {
   id: string;
+  name: string;
+  email: string;
   roles: Role[];
   permissions: Permission[];
-  /** Preenchido apenas para usuários com perfil CLIENTE: usado para isolar os dados. */
+  /** Preenchido para usuários com perfil CLIENTE: usado para isolar os dados. */
   customerId?: string;
+  sessionId?: string;
 }
 
 export interface RequestWithUser {
   user?: AuthenticatedUser;
+  cookies?: Record<string, string | undefined>;
 }

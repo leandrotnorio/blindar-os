@@ -2,20 +2,36 @@
   "name": "@blindar/db",
   "version": "0.0.0",
   "private": true,
-  "description": "Schema Prisma, migrations e seed de demonstração do BLINDAR OS",
+  "description": "Schema Prisma, migrations, cliente do banco e seed inicial do BLINDAR OS",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.json",
     "generate": "prisma generate",
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
-    "studio": "prisma studio"
+    "db:push": "prisma db push --skip-generate",
+    "seed": "tsx prisma/seed.ts",
+    "studio": "prisma studio",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "prisma": {
-    "schema": "prisma/schema.prisma"
+    "schema": "prisma/schema.prisma",
+    "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.1.0"
   },
   "devDependencies": {
-    "prisma": "^6.1.0"
+    "@blindar/config": "workspace:*",
+    "@blindar/contracts": "workspace:*",
+    "@types/node": "^22.10.2",
+    "argon2": "^0.41.1",
+    "prisma": "^6.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
   }
 }

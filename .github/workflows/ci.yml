@@ -15,7 +15,22 @@ concurrency:
 jobs:
   qualidade:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: blindar
+          POSTGRES_PASSWORD: blindar_ci
+          POSTGRES_DB: blindar_os_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U blindar -d blindar_os_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://blindar:blindar_ci@localhost:5432/blindar_os_test?schema=public
+      REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v4
 
@@ -43,6 +58,9 @@ jobs:
 
       - name: Testes unitários
         run: pnpm test
+
+      - name: Aplicar schema no banco de teste
+        run: pnpm --filter @blindar/db db:push
 
       - name: Testes E2E da API
         run: pnpm --filter @blindar/api test:e2e

@@ -7,7 +7,7 @@ import { PERMISSIONS } from '@blindar/contracts';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { RequirePermissions } from '../src/common/auth/auth.decorators';
-import { loadEnv } from '../src/config/env';
+import { testEnv } from './test-env';
 
 /** Rotas criadas só para o teste, para provar a regra "nega por padrão". */
 @Controller('teste')
@@ -31,13 +31,7 @@ describe('API (E2E)', () => {
   let app: NestExpressApplication;
 
   beforeAll(async () => {
-    const env = loadEnv({
-      NODE_ENV: 'test',
-      LOG_LEVEL: 'silent',
-      WEB_ORIGIN: 'http://localhost:3000',
-      DATABASE_URL: 'postgresql://teste:teste@localhost:5432/teste',
-      REDIS_URL: 'redis://localhost:6379',
-    });
+    const env = testEnv();
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule.forRoot(env), RotasDeTesteModule],
     }).compile();

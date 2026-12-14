@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PASSWORD_POLICY } from '@blindar/contracts';
 
 const phone = z
   .string()
@@ -37,8 +38,8 @@ export type SupportForm = z.infer<typeof supportSchema>;
 
 const password = z
   .string()
-  .min(12, 'Use pelo menos 12 caracteres.')
-  .max(128, 'Use no máximo 128 caracteres.');
+  .min(PASSWORD_POLICY.minLength, `Use pelo menos ${PASSWORD_POLICY.minLength} caracteres.`)
+  .max(PASSWORD_POLICY.maxLength, `Use no máximo ${PASSWORD_POLICY.maxLength} caracteres.`);
 
 export const loginSchema = z.object({
   email: z.string().trim().email('Informe um e-mail válido.'),
@@ -67,3 +68,15 @@ export const recoverSchema = z.object({
   email: z.string().trim().email('Informe um e-mail válido.'),
 });
 export type RecoverForm = z.infer<typeof recoverSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(20),
+    password,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'As senhas não conferem.',
+  });
+export type ResetPasswordForm = z.infer<typeof resetPasswordSchema>;

@@ -1,21 +1,40 @@
 /**
- * Envio de dados do portal para a API, pelo proxy /api do próprio site.
- * O cookie de sessão vai junto automaticamente; o token CSRF é lido do cookie
- * "csrf_token" e enviado no cabeçalho, como a API exigirá a partir da Etapa 2.
+ * Envio de dados para a API, pelo proxy /api do próprio site.
+ * O cookie de sessão vai junto automaticamente. O token CSRF é lido do cookie
+ * "csrf_token" e enviado no cabeçalho; se ainda não existir, é pedido antes.
  */
+import { AUTH_COOKIES, CSRF_HEADER } from '@blindar/contracts';
 
 export interface SendResult<T = unknown> {
   ok: boolean;
+  status: number;
   data?: T;
   message?: string;
 }
 
-function readCsrfToken(): string | undefined {
-  const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+function readCookie(name: string): string | undefined {
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
   return match?.[1] ? decodeURIComponent(match[1]) : undefined;
 }
 
-function messageFor(status: number): string {
+async function csrfToken(): Promise<string | undefined> {
+  const existing = readCookie(AUTH_COOKIES.CSRF);
+  if (existing) {
+    return existing;
+  }
+  try {
+    const response = await fetch('/api/auth/csrf', { credentials: 'same-origin' });
+    if (response.ok) {
+      const body = (await response.json()) as { csrfToken?: string };
+      return body.csrfToken;
+    }
+  } catch {
+    // Sem conexão: o envio abaixo mostra a mensagem adequada
+  }
+  return undefined;
+}
+
+function fallbackMessage(status: number): string {
   if (status === 401) {
     return 'Sua sessão expirou. Entre novamente para continuar.';
   }
@@ -23,7 +42,7 @@ function messageFor(status: number): string {
     return 'Você não tem permissão para esta ação.';
   }
   if (status === 404 || status === 502 || status === 503) {
-    return 'Este envio ainda não está disponível. O acesso de clientes será liberado em breve.';
+    return 'Este recurso ainda não está disponível.';
   }
   if (status === 413) {
     return 'Os arquivos enviados são grandes demais.';
@@ -34,15 +53,27 @@ function messageFor(status: number): string {
   return 'Não foi possível enviar agora. Tente novamente em instantes.';
 }
 
+/** Mensagem que a própria API escreveu para o usuário (erros 4xx de regra de negócio). */
+function apiMessage(body: unknown): string | undefined {
+  const message = (body as { message?: unknown } | null)?.message;
+  if (typeof message === 'string') {
+    return message;
+  }
+  if (Array.isArray(message) && message.every((item) => typeof item === 'string')) {
+    return message.join(' ');
+  }
+  return undefined;
+}
+
 export async function send<T = unknown>(
   path: string,
-  body: FormData | Record<string, unknown>,
+  body: FormData | Record<string, unknown> = {},
   method: 'POST' | 'PUT' | 'PATCH' = 'POST',
 ): Promise<SendResult<T>> {
   const headers: Record<string, string> = {};
-  const csrf = readCsrfToken();
+  const csrf = await csrfToken();
   if (csrf) {
-    headers['x-csrf-token'] = csrf;
+    headers[CSRF_HEADER] = csrf;
   }
   if (!(body instanceof FormData)) {
     headers['content-type'] = 'application/json';
@@ -55,12 +86,31 @@ export async function send<T = unknown>(
       body: body instanceof FormData ? body : JSON.stringify(body),
       credentials: 'same-origin',
     });
-    if (!response.ok) {
-      return { ok: false, message: messageFor(response.status) };
-    }
     const text = await response.text();
-    return { ok: true, data: text ? (JSON.parse(text) as T) : undefined };
+    let parsed: unknown;
+    try {
+      parsed = text ? JSON.parse(text) : undefined;
+    } catch {
+      parsed = undefined;
+    }
+    if (!response.ok) {
+      const useApiMessage = [400, 401, 403, 409, 422].includes(response.status);
+      return {
+        ok: false,
+        status: response.status,
+        message: (useApiMessage ? apiMessage(parsed) : undefined) ?? fallbackMessage(response.status),
+      };
+    }
+    return { ok: true, status: response.status, data: parsed as T };
   } catch {
-    return { ok: false, message: 'Sem conexão com o servidor. Verifique sua internet.' };
+    return { ok: false, status: 0, message: 'Sem conexão com o servidor. Verifique sua internet.' };
   }
+}
+
+/** Só aceita destinos internos, para que o link de login não mande ninguém para outro site. */
+export function safeRedirect(target: string | null | undefined, fallback: string): string {
+  if (target && target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/\\')) {
+    return target;
+  }
+  return fallback;
 }

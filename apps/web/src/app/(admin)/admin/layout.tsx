@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Menu } from 'lucide-react';
 import { Wordmark } from '@/components/brand/wordmark';
 import { ADMIN_NAV } from '@/features/admin/navigation';
+import { LogoutButton } from '@/features/auth/logout-button';
 
 function NavList() {
   return (
@@ -33,6 +34,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <nav aria-label="Menu administrativo">
           <NavList />
         </nav>
+        <LogoutButton className="mt-auto min-h-11 px-3 text-sm text-ink-muted hover:text-ink" />
       </aside>
 
       {/* Mobile e tablet: menu compacto que abre sem JavaScript */}
@@ -47,6 +49,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </summary>
           <nav aria-label="Menu administrativo" className="border-t border-line p-2">
             <NavList />
+            <LogoutButton className="min-h-11 px-3 text-sm text-ink-muted" />
           </nav>
         </details>
       </header>

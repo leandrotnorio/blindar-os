@@ -1,11 +1,13 @@
-// Schema do BLINDAR OS.
-// Etapa 1: apenas a conexão. As entidades (usuários, clientes, orçamentos...)
-// entram na Etapa 2, conforme o modelo de dados do documento de arquitetura.
+// Schema do BLINDAR OS — PostgreSQL + Prisma.
 //
 // Regras que valem para todo o schema:
 // - Dinheiro sempre em Decimal (@db.Decimal), nunca Float.
 // - Medidas em milímetros inteiros.
-// - Versões de orçamento emitidas são imutáveis.
+// - Tokens (refresh, verificação, recuperação) guardados só como hash SHA-256.
+// - Preços de fornecedor, mão de obra e configurações de custo nunca são editados:
+//   cada mudança é uma linha nova com data de vigência.
+// - Versões de orçamento emitidas são imutáveis e guardam cópia (snapshot) dos
+//   valores usados.
 
 generator client {
   provider = "prisma-client-js"
@@ -14,4 +16,746 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum UserStatus {
+  PENDENTE // cadastro feito, e-mail ainda não confirmado
+  ATIVO
+  BLOQUEADO
+  DESATIVADO
+}
+
+enum RoleCode {
+  ADMIN
+  COMERCIAL
+  ORCAMENTISTA
+  TECNICO
+  CLIENTE
+}
+
+enum AuthTokenPurpose {
+  VERIFICACAO_EMAIL
+  REDEFINICAO_SENHA
+}
+
+enum CustomerType {
+  PESSOA_FISICA
+  PESSOA_JURIDICA
+}
+
+enum QuoteStatus {
+  SOLICITACAO_RECEBIDA
+  AGUARDANDO_INFORMACOES
+  EM_ANALISE_TECNICA
+  AGUARDANDO_MEDICAO
+  EM_COMPOSICAO_CUSTOS
+  ORCAMENTO_ELABORADO
+  ORCAMENTO_ENVIADO
+  AGUARDANDO_APROVACAO
+  APROVADO
+  RECUSADO
+  EM_EXECUCAO
+  CONCLUIDO
+  CANCELADO
+}
+
+enum VersionState {
+  RASCUNHO
+  EMITIDA
+  SUBSTITUIDA
+}
+
+enum PriceUnit {
+  M2
+  ML
+  UN
+  BARRA
+  KIT
+  SERVICO
+}
+
+enum MaterialKind {
+  VIDRO
+  FERRAGEM
+  PERFIL
+  ACESSORIO
+  INSUMO
+  OUTRO
+}
+
+enum MeasurementKind {
+  PRELIMINAR
+  TECNICA
+}
+
+enum MeasurementStatus {
+  AGENDADA
+  REALIZADA
+  CANCELADA
+}
+
+enum DecisionKind {
+  APROVADO
+  RECUSADO
+}
+
+enum ProjectStatus {
+  AGUARDANDO_MEDICAO
+  EM_FABRICACAO
+  INSTALACAO_AGENDADA
+  EM_INSTALACAO
+  CONCLUIDO
+  CANCELADO
+}
+
+enum AttachmentVisibility {
+  INTERNO
+  CLIENTE
+}
+
+enum ScanStatus {
+  PENDENTE
+  LIMPO
+  SUSPEITO
+}
+
+enum CostLineKind {
+  VIDRO
+  BENEFICIAMENTO
+  LAPIDACAO
+  FUROS
+  RECORTES
+  FERRAGEM
+  PERFIL
+  ACESSORIO
+  INSUMO
+  MAO_DE_OBRA
+  TRANSPORTE
+  TERCEIRIZACAO
+}
+
+enum DataRequestKind {
+  ACESSO
+  CORRECAO
+  EXCLUSAO
+  PORTABILIDADE
+}
+
+enum DataRequestStatus {
+  ABERTO
+  EM_ANDAMENTO
+  CONCLUIDO
+  RECUSADO
+}
+
+// ─── Acesso ─────────────────────────────────────────────────────────────────
+
+model User {
+  id                   String     @id @default(uuid())
+  /// Sempre em minúsculas
+  email                String     @unique
+  name                 String
+  phone                String?
+  passwordHash         String
+  status               UserStatus @default(PENDENTE)
+  emailVerifiedAt      DateTime?
+  failedLoginCount     Int        @default(0)
+  lockedUntil          DateTime?
+  passwordChangedAt    DateTime   @default(now())
+  lastLoginAt          DateTime?
+  privacyPolicyVersion String?
+  privacyAcceptedAt    DateTime?
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  roles         UserRole[]
+  sessions      Session[]
+  authTokens    AuthToken[]
+  mfa           MfaFactor?
+  customer      Customer?
+  notifications Notification[]
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  code        RoleCode         @unique
+  name        String
+  description String?
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  /// Ex.: "quote.cost.read" — mesma lista de @blindar/contracts
+  code        String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model UserRole {
+  userId    String
+  roleId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+/// Uma sessão = um login em um dispositivo. Os refresh tokens dela formam uma família.
+model Session {
+  id            String         @id @default(uuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+  lastUsedAt    DateTime       @default(now())
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  revokedReason String?
+  ipAddress     String?
+  userAgent     String?
+  mfaVerifiedAt DateTime?
+  refreshTokens RefreshToken[]
+
+  @@index([userId, revokedAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  sessionId String
+  session   Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  /// Preenchido quando o token é trocado por outro. Reuso de token usado = roubo.
+  usedAt    DateTime?
+
+  @@index([sessionId])
+}
+
+/// Tokens de uso único para confirmar e-mail e redefinir senha.
+model AuthToken {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, purpose])
+}
+
+model MfaFactor {
+  id              String    @id @default(uuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Segredo TOTP cifrado com AES-256-GCM (chave fora do banco)
+  secretEncrypted String
+  enabledAt       DateTime?
+  /// Último intervalo de 30 s aceito, para impedir reuso do mesmo código
+  lastUsedStep    Int?
+  createdAt       DateTime  @default(now())
+}
+
+// ─── Clientes ───────────────────────────────────────────────────────────────
+
+model Customer {
+  id          String       @id @default(uuid())
+  type        CustomerType @default(PESSOA_FISICA)
+  name        String
+  email       String
+  phone       String?
+  /// CPF ou CNPJ, só números
+  document    String?
+  legalName   String?
+  /// Conta de acesso ao portal, quando o cliente tem login
+  userId      String?      @unique
+  user        User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdById String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  addresses     CustomerAddress[]
+  quoteRequests QuoteRequest[]
+  quotes        Quote[]
+  attachments   Attachment[]
+
+  @@index([email])
+}
+
+model CustomerAddress {
+  id         String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  label      String?
+  cep        String
+  street     String
+  number     String
+  complement String?
+  district   String
+  city       String
+  state      String   @db.Char(2)
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+}
+
+// ─── Fornecedores e catálogo ────────────────────────────────────────────────
+
+model Supplier {
+  id            String   @id @default(uuid())
+  legalName     String
+  tradeName     String?
+  cnpj          String?  @unique
+  email         String?
+  phone         String?
+  address       Json?
+  categories    String[]
+  brands        String[]
+  catalogUrl    String?
+  paymentTerms  String?
+  deliveryDays  Int?
+  freightTerms  String?
+  minimumOrder  Decimal? @db.Decimal(14, 2)
+  discountNotes String?
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  contacts SupplierContact[]
+  prices   SupplierPrice[]
+}
+
+model SupplierContact {
+  id         String   @id @default(uuid())
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  name       String
+  role       String?
+  email      String?
+  phone      String?
+
+  @@index([supplierId])
+}
+
+model ProductCategory {
+  id       String            @id @default(uuid())
+  /// Mesmo identificador das categorias de @blindar/quote-rules
+  slug     String            @unique
+  name     String
+  parentId String?
+  parent   ProductCategory?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children ProductCategory[] @relation("CategoryTree")
+  products Product[]
+}
+
+model Product {
+  id          String          @id @default(uuid())
+  categoryId  String
+  category    ProductCategory @relation(fields: [categoryId], references: [id])
+  name        String
+  description String?
+  active      Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+
+  @@index([categoryId])
+}
+
+model Material {
+  id        String       @id @default(uuid())
+  kind      MaterialKind
+  name      String
+  sku       String?      @unique
+  unit      PriceUnit
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  glass    GlassSpecification?
+  hardware Hardware?
+  profile  AluminumProfile?
+  prices   SupplierPrice[]
+}
+
+model GlassSpecification {
+  materialId  String   @id
+  material    Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  glassType   String
+  thicknessMm Decimal  @db.Decimal(5, 2)
+  color       String
+  tempered    Boolean
+  laminated   Boolean
+  maxWidthMm  Int?
+  maxHeightMm Int?
+}
+
+model Hardware {
+  materialId String   @id
+  material   Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  finish     String?
+  brand      String?
+  model      String?
+}
+
+model AluminumProfile {
+  materialId  String   @id
+  material    Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  line        String?
+  color       String?
+  barLengthMm Int?
+}
+
+/// Histórico de preços: nunca editar, sempre inserir com nova vigência.
+model SupplierPrice {
+  id              String    @id @default(uuid())
+  supplierId      String
+  supplier        Supplier  @relation(fields: [supplierId], references: [id])
+  materialId      String
+  material        Material  @relation(fields: [materialId], references: [id])
+  unit            PriceUnit
+  price           Decimal   @db.Decimal(14, 4)
+  minimumQuantity Decimal?  @db.Decimal(12, 4)
+  /// Regras de cobrança do fornecedor (área mínima, arredondamento de medida…)
+  billingRules    Json?
+  validFrom       DateTime
+  validTo         DateTime?
+  createdById     String?
+  createdAt       DateTime  @default(now())
+
+  @@index([materialId, supplierId, validFrom])
+}
+
+model ServiceCatalog {
+  id          String      @id @default(uuid())
+  code        String      @unique
+  name        String
+  description String?
+  unit        PriceUnit
+  active      Boolean     @default(true)
+  laborCosts  LaborCost[]
+}
+
+model LaborCost {
+  id          String         @id @default(uuid())
+  serviceId   String
+  service     ServiceCatalog @relation(fields: [serviceId], references: [id])
+  unit        PriceUnit
+  cost        Decimal        @db.Decimal(14, 4)
+  validFrom   DateTime
+  validTo     DateTime?
+  createdById String?
+  createdAt   DateTime       @default(now())
+
+  @@index([serviceId, validFrom])
+}
+
+/// Percentuais sobre a venda (v) e margens. Versionado por data de vigência.
+model CostConfiguration {
+  id                String         @id @default(uuid())
+  effectiveFrom     DateTime
+  taxRate           Decimal        @db.Decimal(6, 5)
+  paymentFeeRate    Decimal        @db.Decimal(6, 5)
+  commissionRate    Decimal        @db.Decimal(6, 5)
+  lossReserveRate   Decimal        @db.Decimal(6, 5)
+  /// Rateio de despesas operacionais, sobre o custo direto
+  overheadRate      Decimal        @db.Decimal(6, 5)
+  targetMargin      Decimal        @db.Decimal(6, 5)
+  minimumMargin     Decimal        @db.Decimal(6, 5)
+  /// Margens específicas por categoria, quando houver
+  categoryOverrides Json?
+  note              String?
+  createdById       String
+  createdAt         DateTime       @default(now())
+  quoteVersions     QuoteVersion[]
+
+  @@index([effectiveFrom])
+}
+
+// ─── Comercial ──────────────────────────────────────────────────────────────
+
+model QuoteRequest {
+  id                     String        @id @default(uuid())
+  number                 String        @unique
+  customerId             String
+  customer               Customer      @relation(fields: [customerId], references: [id])
+  categorySlug           String
+  type                   String
+  environment            String
+  /// Respostas do formulário da categoria
+  details                Json
+  /// Peças informadas pelo cliente, medidas em milímetros (preliminares)
+  items                  Json
+  needsOnSiteMeasurement Boolean       @default(false)
+  /// Cópia do endereço da instalação no momento do pedido
+  address                Json
+  notes                  String?
+  createdById            String?
+  createdAt              DateTime      @default(now())
+
+  measurements Measurement[]
+  attachments  Attachment[]
+  quote        Quote?
+
+  @@index([customerId, createdAt])
+}
+
+model Measurement {
+  id             String            @id @default(uuid())
+  quoteRequestId String
+  quoteRequest   QuoteRequest      @relation(fields: [quoteRequestId], references: [id])
+  kind           MeasurementKind
+  status         MeasurementStatus @default(AGENDADA)
+  scheduledAt    DateTime?
+  performedAt    DateTime?
+  technicianId   String?
+  data           Json?
+  notes          String?
+  createdAt      DateTime          @default(now())
+
+  @@index([quoteRequestId])
+}
+
+model Quote {
+  id             String       @id @default(uuid())
+  /// Ex.: BV-2027-000123
+  number         String       @unique
+  customerId     String
+  customer       Customer     @relation(fields: [customerId], references: [id])
+  quoteRequestId String       @unique
+  quoteRequest   QuoteRequest @relation(fields: [quoteRequestId], references: [id])
+  status         QuoteStatus  @default(SOLICITACAO_RECEBIDA)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  versions      QuoteVersion[]
+  statusHistory QuoteStatusHistory[]
+  project       Project?
+  attachments   Attachment[]
+
+  @@index([customerId, status])
+}
+
+model QuoteVersion {
+  id                  String            @id @default(uuid())
+  quoteId             String
+  quote               Quote             @relation(fields: [quoteId], references: [id])
+  version             Int
+  state               VersionState      @default(RASCUNHO)
+  costConfigurationId String
+  costConfiguration   CostConfiguration @relation(fields: [costConfigurationId], references: [id])
+  totalCost           Decimal           @db.Decimal(14, 2)
+  targetMargin        Decimal           @db.Decimal(6, 5)
+  listPrice           Decimal           @db.Decimal(14, 2)
+  discount            Decimal           @default(0) @db.Decimal(14, 2)
+  finalPrice          Decimal           @db.Decimal(14, 2)
+  grossProfit         Decimal           @db.Decimal(14, 2)
+  /// Interno: preços, fornecedores e configuração usados no cálculo
+  costSnapshot        Json
+  /// O que o cliente e o PDF podem ver
+  commercialSnapshot  Json
+  paymentTerms        String?
+  deliveryEstimate    String?
+  warranty            String?
+  notes               String?
+  validUntil          DateTime?
+  createdById         String
+  issuedAt            DateTime?
+  issuedById          String?
+  pdfAttachmentId     String?           @unique
+  pdfAttachment       Attachment?       @relation("VersionPdf", fields: [pdfAttachmentId], references: [id])
+  pdfSha256           String?
+  createdAt           DateTime          @default(now())
+
+  items    QuoteItem[]
+  approval QuoteApproval?
+
+  @@unique([quoteId, version])
+}
+
+model QuoteItem {
+  id             String              @id @default(uuid())
+  quoteVersionId String
+  quoteVersion   QuoteVersion        @relation(fields: [quoteVersionId], references: [id], onDelete: Cascade)
+  position       Int
+  categorySlug   String
+  description    String
+  quantity       Int
+  widthMm        Int?
+  heightMm       Int?
+  areaM2         Decimal?            @db.Decimal(10, 4)
+  specification  Json
+  /// PRELIMINAR (informada pelo cliente) ou TECNICA (conferida)
+  measureSource  MeasurementKind
+  unitPrice      Decimal             @db.Decimal(14, 2)
+  totalPrice     Decimal             @db.Decimal(14, 2)
+  costLines      QuoteItemCostLine[]
+
+  @@index([quoteVersionId])
+}
+
+model QuoteItemCostLine {
+  id              String       @id @default(uuid())
+  quoteItemId     String
+  quoteItem       QuoteItem    @relation(fields: [quoteItemId], references: [id], onDelete: Cascade)
+  kind            CostLineKind
+  description     String
+  /// Referência; o valor abaixo é a cópia congelada
+  supplierPriceId String?
+  laborCostId     String?
+  unit            PriceUnit
+  quantity        Decimal      @db.Decimal(12, 4)
+  unitCost        Decimal      @db.Decimal(14, 4)
+  totalCost       Decimal      @db.Decimal(14, 2)
+
+  @@index([quoteItemId])
+}
+
+model QuoteStatusHistory {
+  id          String       @id @default(uuid())
+  quoteId     String
+  quote       Quote        @relation(fields: [quoteId], references: [id])
+  fromStatus  QuoteStatus?
+  toStatus    QuoteStatus
+  changedById String?
+  note        String?
+  createdAt   DateTime     @default(now())
+
+  @@index([quoteId, createdAt])
+}
+
+model QuoteApproval {
+  id              String       @id @default(uuid())
+  quoteVersionId  String       @unique
+  quoteVersion    QuoteVersion @relation(fields: [quoteVersionId], references: [id])
+  decision        DecisionKind
+  decidedByUserId String
+  /// Preenchido quando a equipe registra em nome do cliente
+  onBehalfReason  String?
+  reason          String?
+  termsSha256     String?
+  ipAddress       String
+  userAgent       String
+  decidedAt       DateTime     @default(now())
+}
+
+// ─── Execução ───────────────────────────────────────────────────────────────
+
+model Project {
+  id          String         @id @default(uuid())
+  quoteId     String         @unique
+  quote       Quote          @relation(fields: [quoteId], references: [id])
+  status      ProjectStatus  @default(AGUARDANDO_MEDICAO)
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  events      ProjectEvent[]
+  attachments Attachment[]
+}
+
+model ProjectEvent {
+  id                String   @id @default(uuid())
+  projectId         String
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title             String
+  description       String?
+  visibleToCustomer Boolean  @default(true)
+  occurredAt        DateTime
+  createdById       String?
+  createdAt         DateTime @default(now())
+
+  @@index([projectId, occurredAt])
+}
+
+// ─── Suporte ────────────────────────────────────────────────────────────────
+
+model Attachment {
+  id             String               @id @default(uuid())
+  customerId     String?
+  customer       Customer?            @relation(fields: [customerId], references: [id])
+  quoteRequestId String?
+  quoteRequest   QuoteRequest?        @relation(fields: [quoteRequestId], references: [id])
+  quoteId        String?
+  quote          Quote?               @relation(fields: [quoteId], references: [id])
+  projectId      String?
+  project        Project?             @relation(fields: [projectId], references: [id])
+  /// Caminho no bucket privado; nunca exposto diretamente
+  storageKey     String               @unique
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  sha256         String
+  visibility     AttachmentVisibility @default(INTERNO)
+  scanStatus     ScanStatus           @default(PENDENTE)
+  uploadedById   String?
+  createdAt      DateTime             @default(now())
+  versionPdf     QuoteVersion?        @relation("VersionPdf")
+
+  @@index([customerId])
+  @@index([quoteRequestId])
+  @@index([quoteId])
+  @@index([projectId])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+/// Registro de auditoria: só recebe inserções.
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  action    String
+  entity    String?
+  entityId  String?
+  ipAddress String?
+  userAgent String?
+  requestId String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+}
+
+/// Pedidos de titulares de dados (LGPD).
+model DataSubjectRequest {
+  id           String            @id @default(uuid())
+  userId       String?
+  customerId   String?
+  kind         DataRequestKind
+  status       DataRequestStatus @default(ABERTO)
+  details      String?
+  createdAt    DateTime          @default(now())
+  resolvedAt   DateTime?
+  resolvedById String?
+
+  @@index([status, createdAt])
 }
