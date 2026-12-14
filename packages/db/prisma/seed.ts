@@ -108,7 +108,9 @@ async function seedFirstAdmin(): Promise<void> {
       roles: { create: { roleId: adminRole.id } },
     },
   });
-  console.warn(`Administrador ${email} criado. No login, a segunda etapa é um código enviado para esse e-mail.`);
+  console.warn(
+    `Administrador ${email} criado. No login, a segunda etapa é um código enviado para esse e-mail.`,
+  );
 }
 
 async function main(): Promise<void> {

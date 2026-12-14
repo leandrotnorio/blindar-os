@@ -20,7 +20,9 @@ class InMemoryMailer implements Mailer {
     this.messages.push(message);
   }
   lastCodeFor(to: string): string {
-    const message = [...this.messages].reverse().find((m) => m.to === to && m.subject.includes('código'));
+    const message = [...this.messages]
+      .reverse()
+      .find((m) => m.to === to && m.subject.includes('código'));
     const match = message?.subject.match(/^(\d{6})/);
     if (!match?.[1]) {
       throw new Error(`Nenhum código enviado para ${to}`);
@@ -284,7 +286,11 @@ describe('Autenticação (E2E com banco)', () => {
     expect(challenge.codeHash).not.toContain(code);
 
     const wrong = code === '000000' ? '111111' : '000000';
-    await agent.post('/api/auth/mfa/verify').set('x-csrf-token', csrf).send({ code: wrong }).expect(401);
+    await agent
+      .post('/api/auth/mfa/verify')
+      .set('x-csrf-token', csrf)
+      .send({ code: wrong })
+      .expect(401);
 
     const confirmed = await agent
       .post('/api/auth/mfa/verify')
@@ -317,7 +323,11 @@ describe('Autenticação (E2E com banco)', () => {
       where: { user: { email: ADMIN_EMAIL }, usedAt: null },
       data: { attempts: 4 },
     });
-    await agent.post('/api/auth/mfa/verify').set('x-csrf-token', csrf).send({ code: wrong }).expect(401);
+    await agent
+      .post('/api/auth/mfa/verify')
+      .set('x-csrf-token', csrf)
+      .send({ code: wrong })
+      .expect(401);
     // Nem o código certo vale mais
     await agent.post('/api/auth/mfa/verify').set('x-csrf-token', csrf).send({ code }).expect(401);
   });

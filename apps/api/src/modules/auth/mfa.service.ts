@@ -55,7 +55,11 @@ export class MfaService {
       where: { userId, usedAt: null },
       orderBy: { createdAt: 'desc' },
     });
-    if (!challenge || challenge.expiresAt <= new Date() || challenge.attempts >= MFA_CODE_MAX_ATTEMPTS) {
+    if (
+      !challenge ||
+      challenge.expiresAt <= new Date() ||
+      challenge.attempts >= MFA_CODE_MAX_ATTEMPTS
+    ) {
       return 'expirado';
     }
 

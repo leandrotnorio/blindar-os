@@ -19,7 +19,9 @@ export function safeEqual(a: string, b: string): boolean {
 
 /** Código numérico de 6 dígitos, gerado com fonte criptográfica. */
 export function generateNumericCode(digits = 6): string {
-  return randomInt(0, 10 ** digits).toString().padStart(digits, '0');
+  return randomInt(0, 10 ** digits)
+    .toString()
+    .padStart(digits, '0');
 }
 
 /**
