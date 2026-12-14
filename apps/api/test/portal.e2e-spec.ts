@@ -51,6 +51,8 @@ const pedido = {
     state: 'SP',
   },
   notes: 'Pedido criado pelo teste automatizado.',
+  planning: { timeline: '30-dias', budgetRange: '2-5k' },
+  visit: { days: ['seg', 'qua'], periods: ['manha'], contactPreference: 'whatsapp' },
 };
 
 describe('Portal do cliente (E2E com banco)', () => {
@@ -173,6 +175,11 @@ describe('Portal do cliente (E2E com banco)', () => {
 
     const stored = await prisma.quoteRequest.findFirstOrThrow({
       where: { quote: { id: quoteId } },
+    });
+    expect(stored.visitPreferences).toEqual({
+      days: ['seg', 'qua'],
+      periods: ['manha'],
+      contactPreference: 'whatsapp',
     });
     expect(stored.items).toEqual([
       { quantity: 1, widthMm: 1200, heightMm: 1900, description: 'Banheiro social' },

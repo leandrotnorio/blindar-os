@@ -64,6 +64,75 @@ const addressSchema = z.object({
 
 const environmentValues = ENVIRONMENTS.map((environment) => environment.value);
 
+const opt = (value: string, label: string) => ({ value, label });
+
+/** Quando o cliente precisa da obra. */
+export const TIMELINE_VALUES = ['urgente', '30-dias', '30-60-dias', '60-mais', 'data'] as const;
+export const TIMELINES = [
+  opt('urgente', 'O quanto antes'),
+  opt('30-dias', 'Em até 30 dias'),
+  opt('30-60-dias', 'De 30 a 60 dias'),
+  opt('60-mais', 'Em mais de 60 dias'),
+  opt('data', 'Tenho uma data específica'),
+] as const;
+
+/** Faixa de investimento prevista pelo cliente (orientativa, não vira preço). */
+export const BUDGET_VALUES = ['ate-2k', '2-5k', '5-10k', '10-30k', '30k-mais', 'nao-informar'] as const;
+export const BUDGET_RANGES = [
+  opt('ate-2k', 'Até R$ 2 mil'),
+  opt('2-5k', 'De R$ 2 mil a R$ 5 mil'),
+  opt('5-10k', 'De R$ 5 mil a R$ 10 mil'),
+  opt('10-30k', 'De R$ 10 mil a R$ 30 mil'),
+  opt('30k-mais', 'Acima de R$ 30 mil'),
+  opt('nao-informar', 'Prefiro não informar'),
+] as const;
+
+export const VISIT_DAY_VALUES = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab'] as const;
+export const VISIT_DAYS = [
+  opt('seg', 'Segunda'),
+  opt('ter', 'Terça'),
+  opt('qua', 'Quarta'),
+  opt('qui', 'Quinta'),
+  opt('sex', 'Sexta'),
+  opt('sab', 'Sábado'),
+] as const;
+
+export const VISIT_PERIOD_VALUES = ['manha', 'tarde'] as const;
+export const VISIT_PERIODS = [opt('manha', 'Manhã (8h às 12h)'), opt('tarde', 'Tarde (13h às 18h)')] as const;
+
+export const CONTACT_VALUES = ['whatsapp', 'telefone', 'email'] as const;
+export const CONTACT_PREFERENCES = [
+  opt('whatsapp', 'WhatsApp'),
+  opt('telefone', 'Ligação'),
+  opt('email', 'E-mail'),
+] as const;
+
+const planningSchema = z.object({
+  timeline: z.enum(TIMELINE_VALUES, { errorMap: () => ({ message: 'Escolha o prazo.' }) }),
+  desiredDate: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined),
+  budgetRange: z.enum(BUDGET_VALUES, { errorMap: () => ({ message: 'Escolha uma faixa.' }) }),
+});
+
+const visitSchema = z.object({
+  days: z
+    .array(z.enum(VISIT_DAY_VALUES))
+    .min(1, 'Escolha pelo menos um dia.'),
+  periods: z
+    .array(z.enum(VISIT_PERIOD_VALUES))
+    .min(1, 'Escolha pelo menos um período.'),
+  contactPreference: z.enum(CONTACT_VALUES, {
+    errorMap: () => ({ message: 'Escolha como prefere ser contatado.' }),
+  }),
+});
+
+/** Data de hoje (AAAA-MM-DD) no horário de Brasília. */
+function todayInBrazil(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+}
+
 export const quoteRequestBaseSchema = z.object({
   category: z.enum(CATEGORY_IDS),
   type: z.string().min(1, 'Escolha uma opção.'),
@@ -77,6 +146,8 @@ export const quoteRequestBaseSchema = z.object({
   items: z.array(itemSchema).min(1, 'Inclua pelo menos uma peça.').max(20),
   address: addressSchema,
   notes: z.string().trim().max(2000, 'Use até 2000 caracteres.').optional(),
+  planning: planningSchema,
+  visit: visitSchema,
 });
 
 export type QuoteRequestInput = z.input<typeof quoteRequestBaseSchema>;
@@ -91,6 +162,15 @@ export function buildQuoteRequestSchema(category: CategoryDef) {
   const typeValues = category.types.map((type) => type.value);
 
   return quoteRequestBaseSchema.superRefine((data, ctx) => {
+    if (data.planning.timeline === 'data') {
+      const date = data.planning.desiredDate;
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        ctx.addIssue({ code: 'custom', path: ['planning', 'desiredDate'], message: 'Informe a data.' });
+      } else if (date < todayInBrazil()) {
+        ctx.addIssue({ code: 'custom', path: ['planning', 'desiredDate'], message: 'Use uma data a partir de hoje.' });
+      }
+    }
+
     if (data.category !== category.id) {
       ctx.addIssue({ code: 'custom', path: ['category'], message: 'Categoria inválida.' });
     }

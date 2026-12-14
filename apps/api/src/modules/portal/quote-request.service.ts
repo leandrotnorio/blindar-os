@@ -117,6 +117,8 @@ export class QuoteRequestService {
             needsOnSiteMeasurement:
               data.needsOnSiteMeasurement || category.measurement.requiresOnSiteMeasurement,
             address: data.address,
+            planning: data.planning,
+            visitPreferences: data.visit,
             notes: data.notes || null,
             createdById: user.id,
             attachments: {

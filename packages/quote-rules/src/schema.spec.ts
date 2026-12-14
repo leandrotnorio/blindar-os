@@ -1,4 +1,5 @@
 import { CATEGORIES, TECHNICAL_GUIDANCE, getCategory, type CategoryId } from './categories';
+import { allModels } from './models';
 import { buildQuoteRequestSchema, toMillimeters, type QuoteRequestInput } from './schema';
 
 function schemaFor(id: CategoryId) {
@@ -18,7 +19,13 @@ const endereco = {
   state: 'sp',
 };
 
+const prazoEVisita = {
+  planning: { timeline: '30-dias' as const, budgetRange: 'nao-informar' as const },
+  visit: { days: ['seg' as const, 'qua' as const], periods: ['manha' as const], contactPreference: 'whatsapp' as const },
+};
+
 const boxValido: QuoteRequestInput = {
+  ...prazoEVisita,
   category: 'box-banheiro',
   type: 'correr',
   environment: 'banheiro',
@@ -93,6 +100,7 @@ describe('buildQuoteRequestSchema', () => {
 
   it('dispensa medidas em categorias com medição presencial obrigatória', () => {
     const result = schemaFor('guarda-corpos').safeParse({
+      ...prazoEVisita,
       category: 'guarda-corpos',
       type: 'sacada',
       environment: 'sacada',
@@ -114,6 +122,7 @@ describe('buildQuoteRequestSchema', () => {
 
   it('valida o número de pavimentos da fachada', () => {
     const base = {
+      ...prazoEVisita,
       category: 'fachadas' as const,
       type: 'comercial',
       environment: 'area-externa',
@@ -142,6 +151,53 @@ describe('buildQuoteRequestSchema', () => {
       address: { ...endereco, cep: '123' },
     });
     expect(mensagens(result)).toContain('address.cep');
+  });
+  it('exige prazo, faixa de investimento e preferências de visita', () => {
+    const result = schemaFor('box-banheiro').safeParse({
+      ...boxValido,
+      planning: {},
+      visit: { days: [], periods: [] },
+    });
+    expect(mensagens(result)).toEqual(
+      expect.arrayContaining([
+        'planning.timeline',
+        'planning.budgetRange',
+        'visit.days',
+        'visit.periods',
+        'visit.contactPreference',
+      ]),
+    );
+  });
+
+  it('pede a data quando o cliente tem uma data específica', () => {
+    const semData = schemaFor('box-banheiro').safeParse({
+      ...boxValido,
+      planning: { timeline: 'data', budgetRange: '5-10k' },
+    });
+    expect(mensagens(semData)).toContain('planning.desiredDate');
+
+    const passada = schemaFor('box-banheiro').safeParse({
+      ...boxValido,
+      planning: { timeline: 'data', budgetRange: '5-10k', desiredDate: '2020-01-01' },
+    });
+    expect(mensagens(passada)).toContain('planning.desiredDate');
+
+    const futura = schemaFor('box-banheiro').safeParse({
+      ...boxValido,
+      planning: { timeline: 'data', budgetRange: '5-10k', desiredDate: '2099-12-31' },
+    });
+    expect(futura.success).toBe(true);
+  });
+});
+
+describe('modelos', () => {
+  it('todo modelo do catálogo tem descrição e indicação', () => {
+    for (const { category, type, info } of allModels()) {
+      expect({ modelo: `${category.id}:${type.value}`, ok: Boolean(info?.description && info.indicatedFor) }).toEqual({
+        modelo: `${category.id}:${type.value}`,
+        ok: true,
+      });
+    }
   });
 });
 
