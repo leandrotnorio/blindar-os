@@ -25,7 +25,12 @@ export function LogoutButton({
   }
 
   return (
-    <button type="button" onClick={() => void logout()} disabled={busy} className={cn('inline-flex items-center gap-2', className)}>
+    <button
+      type="button"
+      onClick={() => void logout()}
+      disabled={busy}
+      className={cn('inline-flex items-center gap-2', className)}
+    >
       <LogOut aria-hidden className="size-4" />
       {busy ? 'Saindo…' : label}
     </button>

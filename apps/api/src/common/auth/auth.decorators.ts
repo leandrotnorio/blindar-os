@@ -1,4 +1,9 @@
-import { createParamDecorator, SetMetadata, UnauthorizedException, type ExecutionContext } from '@nestjs/common';
+import {
+  createParamDecorator,
+  SetMetadata,
+  UnauthorizedException,
+  type ExecutionContext,
+} from '@nestjs/common';
 import type { Permission } from '@blindar/contracts';
 import type { AuthenticatedUser, RequestWithUser } from './authenticated-user';
 
@@ -24,10 +29,12 @@ export const RequirePermissions = (...permissions: [Permission, ...Permission[]]
 export const SkipCsrf = () => SetMetadata(SKIP_CSRF_KEY, true);
 
 /** Usuário autenticado da requisição. A rota precisa exigir permissão. */
-export const CurrentUser = createParamDecorator((_: unknown, context: ExecutionContext): AuthenticatedUser => {
-  const { user } = context.switchToHttp().getRequest<RequestWithUser>();
-  if (!user) {
-    throw new UnauthorizedException();
-  }
-  return user;
-});
+export const CurrentUser = createParamDecorator(
+  (_: unknown, context: ExecutionContext): AuthenticatedUser => {
+    const { user } = context.switchToHttp().getRequest<RequestWithUser>();
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+    return user;
+  },
+);

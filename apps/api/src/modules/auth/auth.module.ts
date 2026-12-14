@@ -20,7 +20,14 @@ import { TokenService } from './token.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthUserLoader, MfaService, PasswordService, SessionService, TokenService],
+  providers: [
+    AuthService,
+    AuthUserLoader,
+    MfaService,
+    PasswordService,
+    SessionService,
+    TokenService,
+  ],
   exports: [AuthUserLoader, SessionService, TokenService],
 })
 export class AuthModule {}

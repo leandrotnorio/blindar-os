@@ -65,7 +65,11 @@ export class AuthService {
     if (existing) {
       // A resposta é a mesma de um cadastro novo; o dono do e-mail recebe um aviso.
       await this.mail.sendAccountAlreadyExists(existing.email, existing.name);
-      await this.audit.record({ action: 'auth.cadastro.email_existente', actorId: existing.id, client });
+      await this.audit.record({
+        action: 'auth.cadastro.email_existente',
+        actorId: existing.id,
+        client,
+      });
       return;
     }
 
@@ -91,7 +95,13 @@ export class AuthService {
     });
 
     await this.mail.sendEmailVerification(user.email, user.name, token);
-    await this.audit.record({ action: 'auth.cadastro', actorId: user.id, entity: 'User', entityId: user.id, client });
+    await this.audit.record({
+      action: 'auth.cadastro',
+      actorId: user.id,
+      entity: 'User',
+      entityId: user.id,
+      client,
+    });
   }
 
   async verifyEmail(token: string, client: ClientInfo): Promise<void> {
@@ -99,13 +109,19 @@ export class AuthService {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: record.userId } });
 
     await this.prisma.$transaction(async (tx) => {
-      const used = await tx.authToken.updateMany({ where: { id: record.id, usedAt: null }, data: { usedAt: new Date() } });
+      const used = await tx.authToken.updateMany({
+        where: { id: record.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
       if (used.count !== 1) {
         throw new BadRequestException('Link inválido ou expirado.');
       }
       await tx.user.update({
         where: { id: user.id },
-        data: { emailVerifiedAt: new Date(), ...(user.status === 'PENDENTE' ? { status: 'ATIVO' as const } : {}) },
+        data: {
+          emailVerifiedAt: new Date(),
+          ...(user.status === 'PENDENTE' ? { status: 'ATIVO' as const } : {}),
+        },
       });
 
       // Liga a conta a um cadastro de cliente já existente com o mesmo e-mail, ou cria um novo
@@ -118,12 +134,20 @@ export class AuthService {
       } else {
         const alreadyLinked = await tx.customer.findUnique({ where: { userId: user.id } });
         if (!alreadyLinked) {
-          await tx.customer.create({ data: { name: user.name, email: user.email, phone: user.phone, userId: user.id } });
+          await tx.customer.create({
+            data: { name: user.name, email: user.email, phone: user.phone, userId: user.id },
+          });
         }
       }
     });
 
-    await this.audit.record({ action: 'auth.email_confirmado', actorId: user.id, entity: 'User', entityId: user.id, client });
+    await this.audit.record({
+      action: 'auth.email_confirmado',
+      actorId: user.id,
+      entity: 'User',
+      entityId: user.id,
+      client,
+    });
   }
 
   // ── Login ─────────────────────────────────────────────────────────────────
@@ -133,7 +157,11 @@ export class AuthService {
 
     if (!user) {
       await this.passwords.verifyDummy(dto.password);
-      await this.audit.record({ action: 'auth.login.falha', client, metadata: { motivo: 'email_desconhecido' } });
+      await this.audit.record({
+        action: 'auth.login.falha',
+        client,
+        metadata: { motivo: 'email_desconhecido' },
+      });
       throw new UnauthorizedException(INVALID_LOGIN);
     }
 
@@ -188,35 +216,59 @@ export class AuthService {
     if (isInternal(roles)) {
       const enabled = await this.mfa.isEnabled(user.id);
       const purpose = enabled ? 'mfa' : 'mfa-setup';
-      await this.audit.record({ action: 'auth.login.senha_ok_aguardando_mfa', actorId: user.id, client });
+      await this.audit.record({
+        action: 'auth.login.senha_ok_aguardando_mfa',
+        actorId: user.id,
+        client,
+      });
       return {
         step: { next: enabled ? 'MFA' : 'MFA_SETUP' },
         mfaPending: await this.tokens.signMfaPending({ sub: user.id, purpose }),
       };
     }
 
-    return { step: { next: 'DONE', redirectTo: homeFor(roles) }, session: await this.openSession(user.id, roles, client, false) };
+    return {
+      step: { next: 'DONE', redirectTo: homeFor(roles) },
+      session: await this.openSession(user.id, roles, client, false),
+    };
   }
 
   // ── MFA ───────────────────────────────────────────────────────────────────
 
   async startMfaSetup(pendingToken: string | undefined) {
     const userId = await this.requirePending(pendingToken, 'mfa-setup');
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true } });
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { email: true },
+    });
     return this.mfa.startSetup(userId, user.email);
   }
 
-  async confirmMfaSetup(pendingToken: string | undefined, code: string, client: ClientInfo): Promise<IssuedSession> {
+  async confirmMfaSetup(
+    pendingToken: string | undefined,
+    code: string,
+    client: ClientInfo,
+  ): Promise<IssuedSession> {
     const userId = await this.requirePending(pendingToken, 'mfa-setup');
     if (!(await this.mfa.verify(userId, code, { activating: true }))) {
       await this.audit.record({ action: 'auth.mfa.ativacao_falha', actorId: userId, client });
       throw new UnauthorizedException('Código incorreto. Confira o aplicativo e tente de novo.');
     }
-    await this.audit.record({ action: 'auth.mfa.ativado', actorId: userId, entity: 'User', entityId: userId, client });
+    await this.audit.record({
+      action: 'auth.mfa.ativado',
+      actorId: userId,
+      entity: 'User',
+      entityId: userId,
+      client,
+    });
     return this.finishMfaLogin(userId, client);
   }
 
-  async verifyMfa(pendingToken: string | undefined, code: string, client: ClientInfo): Promise<IssuedSession> {
+  async verifyMfa(
+    pendingToken: string | undefined,
+    code: string,
+    client: ClientInfo,
+  ): Promise<IssuedSession> {
     const userId = await this.requirePending(pendingToken, 'mfa');
     if (!(await this.mfa.verify(userId, code))) {
       await this.audit.record({ action: 'auth.mfa.falha', actorId: userId, client });
@@ -233,7 +285,10 @@ export class AuthService {
     return this.openSession(userId, loaded.roles, client, true);
   }
 
-  private async requirePending(token: string | undefined, purpose: 'mfa' | 'mfa-setup'): Promise<string> {
+  private async requirePending(
+    token: string | undefined,
+    purpose: 'mfa' | 'mfa-setup',
+  ): Promise<string> {
     const userId = token ? await this.tokens.verifyMfaPending(token, purpose) : null;
     if (!userId) {
       throw new UnauthorizedException('A etapa de verificação expirou. Entre novamente.');
@@ -243,10 +298,21 @@ export class AuthService {
 
   // ── Sessão ────────────────────────────────────────────────────────────────
 
-  private async openSession(userId: string, roles: Role[], client: ClientInfo, mfaVerified: boolean): Promise<IssuedSession> {
+  private async openSession(
+    userId: string,
+    roles: Role[],
+    client: ClientInfo,
+    mfaVerified: boolean,
+  ): Promise<IssuedSession> {
     const { sessionId, refreshToken } = await this.sessions.create(userId, client, { mfaVerified });
     await this.prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
-    await this.audit.record({ action: 'auth.login.sucesso', actorId: userId, entity: 'Session', entityId: sessionId, client });
+    await this.audit.record({
+      action: 'auth.login.sucesso',
+      actorId: userId,
+      entity: 'Session',
+      entityId: sessionId,
+      client,
+    });
     return {
       access: await this.tokens.signAccess({ sub: userId, sid: sessionId, roles }),
       refresh: refreshToken,
@@ -254,7 +320,10 @@ export class AuthService {
     };
   }
 
-  async refresh(refreshToken: string | undefined, client: ClientInfo): Promise<{ access: string; refresh: string }> {
+  async refresh(
+    refreshToken: string | undefined,
+    client: ClientInfo,
+  ): Promise<{ access: string; refresh: string }> {
     if (!refreshToken) {
       throw new UnauthorizedException();
     }
@@ -265,22 +334,45 @@ export class AuthService {
       throw new UnauthorizedException();
     }
     return {
-      access: await this.tokens.signAccess({ sub: user.id, sid: rotated.sessionId, roles: user.roles }),
+      access: await this.tokens.signAccess({
+        sub: user.id,
+        sid: rotated.sessionId,
+        roles: user.roles,
+      }),
       refresh: rotated.refreshToken,
     };
   }
 
-  async logout(refreshToken: string | undefined, sessionId: string | undefined, actorId: string | undefined, client: ClientInfo): Promise<void> {
-    const id = sessionId ?? (refreshToken ? await this.sessions.findSessionIdByRefreshToken(refreshToken) : null);
+  async logout(
+    refreshToken: string | undefined,
+    sessionId: string | undefined,
+    actorId: string | undefined,
+    client: ClientInfo,
+  ): Promise<void> {
+    const id =
+      sessionId ??
+      (refreshToken ? await this.sessions.findSessionIdByRefreshToken(refreshToken) : null);
     if (id) {
       await this.sessions.revoke(id, 'logout');
-      await this.audit.record({ action: 'auth.logout', actorId, entity: 'Session', entityId: id, client });
+      await this.audit.record({
+        action: 'auth.logout',
+        actorId,
+        entity: 'Session',
+        entityId: id,
+        client,
+      });
     }
   }
 
   async logoutAll(userId: string, client: ClientInfo): Promise<void> {
     await this.sessions.revokeAllForUser(userId, 'logout de todos os dispositivos');
-    await this.audit.record({ action: 'auth.logout_todos', actorId: userId, entity: 'User', entityId: userId, client });
+    await this.audit.record({
+      action: 'auth.logout_todos',
+      actorId: userId,
+      entity: 'User',
+      entityId: userId,
+      client,
+    });
   }
 
   // ── Recuperação de senha ──────────────────────────────────────────────────
@@ -322,7 +414,10 @@ export class AuthService {
     const passwordHash = await this.passwords.hash(password);
 
     await this.prisma.$transaction(async (tx) => {
-      const used = await tx.authToken.updateMany({ where: { id: record.id, usedAt: null }, data: { usedAt: new Date() } });
+      const used = await tx.authToken.updateMany({
+        where: { id: record.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
       if (used.count !== 1) {
         throw new BadRequestException('Link inválido ou expirado.');
       }
@@ -334,14 +429,22 @@ export class AuthService {
           failedLoginCount: 0,
           lockedUntil: null,
           // Quem recebeu o link no e-mail comprovou que o e-mail é dele
-          ...(user.status === 'PENDENTE' ? { status: 'ATIVO' as const, emailVerifiedAt: new Date() } : {}),
+          ...(user.status === 'PENDENTE'
+            ? { status: 'ATIVO' as const, emailVerifiedAt: new Date() }
+            : {}),
         },
       });
     });
 
     await this.sessions.revokeAllForUser(user.id, 'senha redefinida');
     await this.mail.sendPasswordChanged(user.email, user.name);
-    await this.audit.record({ action: 'auth.senha.redefinida', actorId: user.id, entity: 'User', entityId: user.id, client });
+    await this.audit.record({
+      action: 'auth.senha.redefinida',
+      actorId: user.id,
+      entity: 'User',
+      entityId: user.id,
+      client,
+    });
   }
 
   // ── Consulta ──────────────────────────────────────────────────────────────

@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ACCESS_TOKEN_TTL_SECONDS, type Role } from '@blindar/contracts';
-import { ACCESS_AUDIENCE, JWT_ISSUER, MFA_AUDIENCE, MFA_PENDING_TTL_SECONDS } from './auth.constants';
+import {
+  ACCESS_AUDIENCE,
+  JWT_ISSUER,
+  MFA_AUDIENCE,
+  MFA_PENDING_TTL_SECONDS,
+} from './auth.constants';
 
 export interface AccessTokenPayload {
   sub: string;
@@ -24,21 +29,33 @@ export class TokenService {
   signAccess(payload: AccessTokenPayload): Promise<string> {
     return this.jwt.signAsync(
       { sid: payload.sid, roles: payload.roles },
-      { subject: payload.sub, expiresIn: ACCESS_TOKEN_TTL_SECONDS, issuer: JWT_ISSUER, audience: ACCESS_AUDIENCE },
+      {
+        subject: payload.sub,
+        expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+        issuer: JWT_ISSUER,
+        audience: ACCESS_AUDIENCE,
+      },
     );
   }
 
   async verifyAccess(token: string): Promise<AccessTokenPayload | null> {
     try {
-      const payload = await this.jwt.verifyAsync<{ sub?: unknown; sid?: unknown; roles?: unknown }>(token, {
-        issuer: JWT_ISSUER,
-        audience: ACCESS_AUDIENCE,
-        algorithms: ['HS256'],
-      });
+      const payload = await this.jwt.verifyAsync<{ sub?: unknown; sid?: unknown; roles?: unknown }>(
+        token,
+        {
+          issuer: JWT_ISSUER,
+          audience: ACCESS_AUDIENCE,
+          algorithms: ['HS256'],
+        },
+      );
       if (typeof payload.sub !== 'string' || typeof payload.sid !== 'string') {
         return null;
       }
-      return { sub: payload.sub, sid: payload.sid, roles: Array.isArray(payload.roles) ? (payload.roles as Role[]) : [] };
+      return {
+        sub: payload.sub,
+        sid: payload.sid,
+        roles: Array.isArray(payload.roles) ? (payload.roles as Role[]) : [],
+      };
     } catch {
       return null;
     }
@@ -47,7 +64,12 @@ export class TokenService {
   signMfaPending(payload: MfaPendingPayload): Promise<string> {
     return this.jwt.signAsync(
       { purpose: payload.purpose },
-      { subject: payload.sub, expiresIn: MFA_PENDING_TTL_SECONDS, issuer: JWT_ISSUER, audience: MFA_AUDIENCE },
+      {
+        subject: payload.sub,
+        expiresIn: MFA_PENDING_TTL_SECONDS,
+        issuer: JWT_ISSUER,
+        audience: MFA_AUDIENCE,
+      },
     );
   }
 

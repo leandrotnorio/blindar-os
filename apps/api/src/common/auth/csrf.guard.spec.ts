@@ -35,7 +35,9 @@ describe('CsrfGuard', () => {
 
   it('exige cabeçalho igual ao cookie em requisições que alteram dados', () => {
     expect(() => guard.canActivate(contextWith('POST'))).toThrow(ForbiddenException);
-    expect(() => guard.canActivate(contextWith('POST', { cookie: 'abc' }))).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(contextWith('POST', { cookie: 'abc' }))).toThrow(
+      ForbiddenException,
+    );
     expect(() => guard.canActivate(contextWith('POST', { cookie: 'abc', header: 'xyz' }))).toThrow(
       ForbiddenException,
     );

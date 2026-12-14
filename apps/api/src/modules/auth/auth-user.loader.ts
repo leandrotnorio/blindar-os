@@ -30,7 +30,10 @@ export class AuthUserLoader {
         roles: {
           select: {
             role: {
-              select: { code: true, permissions: { select: { permission: { select: { code: true } } } } },
+              select: {
+                code: true,
+                permissions: { select: { permission: { select: { code: true } } } },
+              },
             },
           },
         },
@@ -41,7 +44,9 @@ export class AuthUserLoader {
     }
     const roles = user.roles.map(({ role }) => role.code as Role);
     const permissions = [
-      ...new Set(user.roles.flatMap(({ role }) => role.permissions.map(({ permission }) => permission.code))),
+      ...new Set(
+        user.roles.flatMap(({ role }) => role.permissions.map(({ permission }) => permission.code)),
+      ),
     ] as Permission[];
     return {
       id: user.id,

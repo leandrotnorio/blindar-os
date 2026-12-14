@@ -23,9 +23,7 @@ export const PASSWORD_POLICY = { minLength: 12, maxLength: 128 } as const;
 
 /** Resposta do login: o que o site deve fazer em seguida. */
 export type LoginNextStep =
-  | { next: 'DONE'; redirectTo: string }
-  | { next: 'MFA' }
-  | { next: 'MFA_SETUP' };
+  { next: 'DONE'; redirectTo: string } | { next: 'MFA' } | { next: 'MFA_SETUP' };
 
 export interface MeResponse {
   id: string;

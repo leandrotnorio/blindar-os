@@ -21,7 +21,9 @@ class InMemoryMailer implements Mailer {
     this.messages.push(message);
   }
   lastTokenFor(to: string): string {
-    const message = [...this.messages].reverse().find((m) => m.to === to && m.text.includes('token='));
+    const message = [...this.messages]
+      .reverse()
+      .find((m) => m.to === to && m.text.includes('token='));
     const match = message?.text.match(/token=([A-Za-z0-9_-]+)/);
     if (!match?.[1]) {
       throw new Error(`Nenhum link com token enviado para ${to}`);
@@ -52,7 +54,11 @@ describe('Autenticação (E2E com banco)', () => {
   }
 
   async function ensureRole(code: 'CLIENTE' | 'ADMIN', permissions: string[]) {
-    const role = await prisma.role.upsert({ where: { code }, update: {}, create: { code, name: code } });
+    const role = await prisma.role.upsert({
+      where: { code },
+      update: {},
+      create: { code, name: code },
+    });
     for (const permissionCode of permissions) {
       const permission = await prisma.permission.upsert({
         where: { code: permissionCode },
@@ -119,14 +125,26 @@ describe('Autenticação (E2E com banco)', () => {
     await agent
       .post('/api/auth/register')
       .set('x-csrf-token', csrf)
-      .send({ name: 'Cliente de Teste', email: CLIENT_EMAIL, phone: '(11) 91234-5678', password: PASSWORD, acceptPrivacy: true })
+      .send({
+        name: 'Cliente de Teste',
+        email: CLIENT_EMAIL,
+        phone: '(11) 91234-5678',
+        password: PASSWORD,
+        acceptPrivacy: true,
+      })
       .expect(202);
 
     // Cadastro repetido responde igual e não cria outra conta
     await agent
       .post('/api/auth/register')
       .set('x-csrf-token', csrf)
-      .send({ name: 'Outra Pessoa', email: CLIENT_EMAIL, phone: '(11) 91234-5678', password: PASSWORD, acceptPrivacy: true })
+      .send({
+        name: 'Outra Pessoa',
+        email: CLIENT_EMAIL,
+        phone: '(11) 91234-5678',
+        password: PASSWORD,
+        acceptPrivacy: true,
+      })
       .expect(202);
     expect(await prisma.user.count({ where: { email: CLIENT_EMAIL } })).toBe(1);
 
@@ -135,12 +153,24 @@ describe('Autenticação (E2E com banco)', () => {
     expect(stored.passwordHash).not.toContain(PASSWORD);
 
     // Antes de confirmar o e-mail, o login é recusado
-    await agent.post('/api/auth/login').set('x-csrf-token', csrf).send({ email: CLIENT_EMAIL, password: PASSWORD }).expect(403);
+    await agent
+      .post('/api/auth/login')
+      .set('x-csrf-token', csrf)
+      .send({ email: CLIENT_EMAIL, password: PASSWORD })
+      .expect(403);
 
     const token = mailer.lastTokenFor(CLIENT_EMAIL);
-    await agent.post('/api/auth/verify-email').set('x-csrf-token', csrf).send({ token }).expect(200);
+    await agent
+      .post('/api/auth/verify-email')
+      .set('x-csrf-token', csrf)
+      .send({ token })
+      .expect(200);
     // O link é de uso único
-    await agent.post('/api/auth/verify-email').set('x-csrf-token', csrf).send({ token }).expect(400);
+    await agent
+      .post('/api/auth/verify-email')
+      .set('x-csrf-token', csrf)
+      .send({ token })
+      .expect(400);
 
     const login = await agent
       .post('/api/auth/login')
@@ -164,30 +194,48 @@ describe('Autenticação (E2E com banco)', () => {
 
     // Refresh troca o token; reusar o antigo logo em seguida é tratado como concorrência
     await agent.post('/api/auth/refresh').expect(204);
-    await request(app.getHttpServer()).post('/api/auth/refresh').set('Cookie', `bo_rt=${firstRefresh}`).expect(409);
+    await request(app.getHttpServer())
+      .post('/api/auth/refresh')
+      .set('Cookie', `bo_rt=${firstRefresh}`)
+      .expect(409);
 
     // Fora da janela de tolerância, reusar token antigo = roubo: a sessão inteira cai
     await prisma.refreshToken.updateMany({
       where: { usedAt: { not: null }, session: { user: { email: CLIENT_EMAIL } } },
       data: { usedAt: new Date(Date.now() - 60_000) },
     });
-    await request(app.getHttpServer()).post('/api/auth/refresh').set('Cookie', `bo_rt=${firstRefresh}`).expect(401);
+    await request(app.getHttpServer())
+      .post('/api/auth/refresh')
+      .set('Cookie', `bo_rt=${firstRefresh}`)
+      .expect(401);
     await agent.get('/api/auth/me').expect(401);
   });
 
   it('bloqueia a conta após tentativas seguidas com senha errada', async () => {
     await prisma.user.update({ where: { email: CLIENT_EMAIL }, data: { failedLoginCount: 4 } });
     const { agent, csrf } = await csrfAgent();
-    await agent.post('/api/auth/login').set('x-csrf-token', csrf).send({ email: CLIENT_EMAIL, password: 'senha errada qualquer' }).expect(401);
+    await agent
+      .post('/api/auth/login')
+      .set('x-csrf-token', csrf)
+      .send({ email: CLIENT_EMAIL, password: 'senha errada qualquer' })
+      .expect(401);
     const user = await prisma.user.findUniqueOrThrow({ where: { email: CLIENT_EMAIL } });
     expect(user.lockedUntil?.getTime()).toBeGreaterThan(Date.now());
   });
 
   it('recuperação de senha encerra as sessões e libera a conta', async () => {
     const { agent, csrf } = await csrfAgent();
-    await agent.post('/api/auth/password-reset').set('x-csrf-token', csrf).send({ email: CLIENT_EMAIL }).expect(202);
+    await agent
+      .post('/api/auth/password-reset')
+      .set('x-csrf-token', csrf)
+      .send({ email: CLIENT_EMAIL })
+      .expect(202);
     // E-mail inexistente recebe a mesma resposta
-    await agent.post('/api/auth/password-reset').set('x-csrf-token', csrf).send({ email: `ninguem${DOMAIN}` }).expect(202);
+    await agent
+      .post('/api/auth/password-reset')
+      .set('x-csrf-token', csrf)
+      .send({ email: `ninguem${DOMAIN}` })
+      .expect(202);
 
     const token = mailer.lastTokenFor(CLIENT_EMAIL);
     await agent
@@ -201,7 +249,10 @@ describe('Autenticação (E2E com banco)', () => {
       .send({ token, password: 'nova frase longa e segura 2027' })
       .expect(200);
 
-    const user = await prisma.user.findUniqueOrThrow({ where: { email: CLIENT_EMAIL }, include: { sessions: true } });
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { email: CLIENT_EMAIL },
+      include: { sessions: true },
+    });
     expect(user.lockedUntil).toBeNull();
     expect(user.sessions.every((session) => session.revokedAt !== null)).toBe(true);
   });
@@ -220,12 +271,22 @@ describe('Autenticação (E2E com banco)', () => {
 
     const setup = await agent.post('/api/auth/mfa/setup').set('x-csrf-token', csrf).expect(200);
     expect(setup.body.otpauthUrl).toContain('otpauth://totp/');
-    const factor = await prisma.mfaFactor.findFirstOrThrow({ where: { user: { email: ADMIN_EMAIL } } });
+    const factor = await prisma.mfaFactor.findFirstOrThrow({
+      where: { user: { email: ADMIN_EMAIL } },
+    });
     expect(factor.secretEncrypted).not.toContain(setup.body.secret);
 
-    await agent.post('/api/auth/mfa/confirm').set('x-csrf-token', csrf).send({ code: '000000' }).expect(401);
+    await agent
+      .post('/api/auth/mfa/confirm')
+      .set('x-csrf-token', csrf)
+      .send({ code: '000000' })
+      .expect(401);
     const code = authenticator.generate(setup.body.secret as string);
-    const confirmed = await agent.post('/api/auth/mfa/confirm').set('x-csrf-token', csrf).send({ code }).expect(200);
+    const confirmed = await agent
+      .post('/api/auth/mfa/confirm')
+      .set('x-csrf-token', csrf)
+      .send({ code })
+      .expect(200);
     expect(confirmed.body).toEqual({ next: 'DONE', redirectTo: '/admin' });
 
     const me = await agent.get('/api/auth/me').expect(200);

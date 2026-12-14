@@ -12,7 +12,11 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function layout(title: string, paragraphs: string[], action?: { label: string; url: string }): string {
+function layout(
+  title: string,
+  paragraphs: string[],
+  action?: { label: string; url: string },
+): string {
   const body = paragraphs.map((p) => `<p style="margin:0 0 16px">${escapeHtml(p)}</p>`).join('');
   const button = action
     ? `<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="background:#123d5a;color:#ffffff;padding:14px 24px;text-decoration:none;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px">${escapeHtml(action.label)}</a></p>`

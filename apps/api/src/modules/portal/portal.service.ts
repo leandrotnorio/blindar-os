@@ -64,7 +64,10 @@ export class PortalService {
           document: dto.isCompany ? dto.cnpj : null,
         },
       }),
-      this.prisma.user.update({ where: { id: user.id }, data: { name: dto.name, phone: dto.phone } }),
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: { name: dto.name, phone: dto.phone },
+      }),
     ]);
     await this.audit.record({
       action: 'portal.perfil.atualizado',
@@ -99,7 +102,9 @@ export class PortalService {
     return quotes.map((quote) => {
       const category = getCategory(quote.quoteRequest.categorySlug);
       const version = quote.versions[0];
-      const typeName = category ? optionLabel(category.types, quote.quoteRequest.type) : quote.quoteRequest.type;
+      const typeName = category
+        ? optionLabel(category.types, quote.quoteRequest.type)
+        : quote.quoteRequest.type;
       return {
         id: quote.id,
         number: quote.number,
@@ -121,7 +126,9 @@ export class PortalService {
       select: {
         id: true,
         status: true,
-        quote: { select: { number: true, quoteRequest: { select: { categorySlug: true, address: true } } } },
+        quote: {
+          select: { number: true, quoteRequest: { select: { categorySlug: true, address: true } } },
+        },
         events: {
           where: { visibleToCustomer: true },
           orderBy: { occurredAt: 'desc' },
@@ -133,7 +140,11 @@ export class PortalService {
 
     return projects.map((project) => {
       const current = PROJECT_STAGES.findIndex((stage) => stage.status === project.status);
-      const address = project.quote.quoteRequest.address as { street?: string; number?: string; city?: string };
+      const address = project.quote.quoteRequest.address as {
+        street?: string;
+        number?: string;
+        city?: string;
+      };
       return {
         id: project.id,
         quoteNumber: project.quote.number,

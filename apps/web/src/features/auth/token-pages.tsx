@@ -19,13 +19,18 @@ export function VerifyEmail({ token }: { token?: string }) {
     }
     started.current = true;
     if (!token) {
-      setState({ ok: false, message: 'Link incompleto. Abra o link exatamente como chegou no e-mail.' });
+      setState({
+        ok: false,
+        message: 'Link incompleto. Abra o link exatamente como chegou no e-mail.',
+      });
       return;
     }
     void send<{ message: string }>('/auth/verify-email', { token }).then((response) =>
       setState({
         ok: response.ok,
-        message: response.ok ? 'E-mail confirmado. Você já pode entrar.' : (response.message ?? 'Link inválido.'),
+        message: response.ok
+          ? 'E-mail confirmado. Você já pode entrar.'
+          : (response.message ?? 'Link inválido.'),
       }),
     );
   }, [token]);
@@ -43,7 +48,9 @@ export function VerifyEmail({ token }: { token?: string }) {
         )}
         {state.message}
       </p>
-      <ButtonLink href={state.ok ? '/entrar' : '/cadastro'}>{state.ok ? 'Entrar' : 'Voltar ao cadastro'}</ButtonLink>
+      <ButtonLink href={state.ok ? '/entrar' : '/cadastro'}>
+        {state.ok ? 'Entrar' : 'Voltar ao cadastro'}
+      </ButtonLink>
     </div>
   );
 }
@@ -77,9 +84,20 @@ export function ResetPassword({ token }: { token?: string }) {
             hint="Pelo menos 12 caracteres. Uma frase fácil de lembrar funciona bem."
             required
           >
-            <input id="password" type="password" autoComplete="new-password" {...register('password')} className={fieldClass} />
+            <input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              {...register('password')}
+              className={fieldClass}
+            />
           </Field>
-          <Field label="Confirme a nova senha" htmlFor="confirmPassword" error={error('confirmPassword')} required>
+          <Field
+            label="Confirme a nova senha"
+            htmlFor="confirmPassword"
+            error={error('confirmPassword')}
+            required
+          >
             <input
               id="confirmPassword"
               type="password"

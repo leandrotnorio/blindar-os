@@ -34,7 +34,10 @@ export class AuthorizationGuard implements CanActivate {
 
     const { user } = context.switchToHttp().getRequest<RequestWithUser>();
 
-    const anyAuthenticated = this.reflector.getAllAndOverride<boolean | undefined>(AUTHENTICATED_KEY, targets);
+    const anyAuthenticated = this.reflector.getAllAndOverride<boolean | undefined>(
+      AUTHENTICATED_KEY,
+      targets,
+    );
     if (anyAuthenticated === true) {
       if (!user) {
         throw new UnauthorizedException();

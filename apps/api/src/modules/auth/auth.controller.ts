@@ -15,7 +15,14 @@ import {
   setMfaPendingCookie,
   setSessionCookies,
 } from './auth.cookies';
-import { EmailDto, LoginDto, MfaCodeDto, RegisterDto, ResetPasswordDto, TokenDto } from './auth.dto';
+import {
+  EmailDto,
+  LoginDto,
+  MfaCodeDto,
+  RegisterDto,
+  ResetPasswordDto,
+  TokenDto,
+} from './auth.dto';
 import { AuthService } from './auth.service';
 
 const cookie = (req: Request, name: string): string | undefined => {
@@ -47,16 +54,24 @@ export class AuthController {
   @strict(5)
   @Post('register')
   @HttpCode(202)
-  async register(@Body() dto: RegisterDto, @Client() client: ClientInfo): Promise<{ message: string }> {
+  async register(
+    @Body() dto: RegisterDto,
+    @Client() client: ClientInfo,
+  ): Promise<{ message: string }> {
     await this.auth.register(dto, client);
-    return { message: 'Se os dados estiverem corretos, você vai receber um e-mail para confirmar a conta.' };
+    return {
+      message: 'Se os dados estiverem corretos, você vai receber um e-mail para confirmar a conta.',
+    };
   }
 
   @Public()
   @strict(10)
   @Post('verify-email')
   @HttpCode(200)
-  async verifyEmail(@Body() dto: TokenDto, @Client() client: ClientInfo): Promise<{ message: string }> {
+  async verifyEmail(
+    @Body() dto: TokenDto,
+    @Client() client: ClientInfo,
+  ): Promise<{ message: string }> {
     await this.auth.verifyEmail(dto.token, client);
     return { message: 'E-mail confirmado. Você já pode entrar.' };
   }
@@ -97,7 +112,11 @@ export class AuthController {
     @Client() client: ClientInfo,
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginNextStep> {
-    const session = await this.auth.confirmMfaSetup(cookie(req, AUTH_COOKIES.MFA_PENDING), dto.code, client);
+    const session = await this.auth.confirmMfaSetup(
+      cookie(req, AUTH_COOKIES.MFA_PENDING),
+      dto.code,
+      client,
+    );
     clearMfaPendingCookie(res, this.env);
     setSessionCookies(res, this.env, session);
     return { next: 'DONE', redirectTo: session.redirectTo };
@@ -113,7 +132,11 @@ export class AuthController {
     @Client() client: ClientInfo,
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginNextStep> {
-    const session = await this.auth.verifyMfa(cookie(req, AUTH_COOKIES.MFA_PENDING), dto.code, client);
+    const session = await this.auth.verifyMfa(
+      cookie(req, AUTH_COOKIES.MFA_PENDING),
+      dto.code,
+      client,
+    );
     clearMfaPendingCookie(res, this.env);
     setSessionCookies(res, this.env, session);
     return { next: 'DONE', redirectTo: session.redirectTo };
@@ -152,7 +175,12 @@ export class AuthController {
     @Client() client: ClientInfo,
     @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
-    await this.auth.logout(cookie(req, AUTH_COOKIES.REFRESH), req.user?.sessionId, req.user?.id, client);
+    await this.auth.logout(
+      cookie(req, AUTH_COOKIES.REFRESH),
+      req.user?.sessionId,
+      req.user?.id,
+      client,
+    );
     clearSessionCookies(res, this.env);
   }
 
@@ -172,9 +200,15 @@ export class AuthController {
   @strict(3)
   @Post('password-reset')
   @HttpCode(202)
-  async requestPasswordReset(@Body() dto: EmailDto, @Client() client: ClientInfo): Promise<{ message: string }> {
+  async requestPasswordReset(
+    @Body() dto: EmailDto,
+    @Client() client: ClientInfo,
+  ): Promise<{ message: string }> {
     await this.auth.requestPasswordReset(dto.email, client);
-    return { message: 'Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.' };
+    return {
+      message:
+        'Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.',
+    };
   }
 
   @Public()

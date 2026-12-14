@@ -98,7 +98,8 @@ export async function send<T = unknown>(
       return {
         ok: false,
         status: response.status,
-        message: (useApiMessage ? apiMessage(parsed) : undefined) ?? fallbackMessage(response.status),
+        message:
+          (useApiMessage ? apiMessage(parsed) : undefined) ?? fallbackMessage(response.status),
       };
     }
     return { ok: true, status: response.status, data: parsed as T };

@@ -123,6 +123,8 @@ export class SessionService {
       where: { id: sessionId },
       select: { userId: true, revokedAt: true, expiresAt: true },
     });
-    return Boolean(session && session.userId === userId && !session.revokedAt && session.expiresAt > new Date());
+    return Boolean(
+      session && session.userId === userId && !session.revokedAt && session.expiresAt > new Date(),
+    );
   }
 }

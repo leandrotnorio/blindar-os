@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-const booleanString = z
-  .enum(['true', 'false'])
-  .transform((value) => value === 'true');
+const booleanString = z.enum(['true', 'false']).transform((value) => value === 'true');
 
 /**
  * Variáveis de ambiente da API. A aplicação não sobe se alguma estiver ausente ou inválida.
@@ -15,7 +13,9 @@ const envSchema = z
     WEB_ORIGIN: z.string().url(),
     /** Endereço público do site, usado nos links enviados por e-mail */
     APP_URL: z.string().url().default('http://localhost:3000'),
-    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
     // Quantos proxies confiáveis existem na frente da API (para identificar o IP real no rate limit)
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
     DATABASE_URL: z.string().url(),
@@ -26,7 +26,10 @@ const envSchema = z
     /** Chave de 32 bytes em base64 para cifrar os segredos do MFA */
     MFA_ENCRYPTION_KEY: z
       .string()
-      .refine((value) => Buffer.from(value, 'base64').length === 32, 'precisa ter 32 bytes em base64'),
+      .refine(
+        (value) => Buffer.from(value, 'base64').length === 32,
+        'precisa ter 32 bytes em base64',
+      ),
     /** Cookies só por HTTPS. Padrão: ligado em produção. */
     COOKIE_SECURE: booleanString.optional(),
 
@@ -42,7 +45,11 @@ const envSchema = z
       ctx.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'obrigatório em produção' });
     }
     if (env.NODE_ENV === 'production' && !env.APP_URL.startsWith('https://')) {
-      ctx.addIssue({ code: 'custom', path: ['APP_URL'], message: 'precisa usar https em produção' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['APP_URL'],
+        message: 'precisa usar https em produção',
+      });
     }
   })
   .transform((env) => ({

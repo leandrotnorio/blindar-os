@@ -68,7 +68,11 @@ async function seedAccessControl(): Promise<void> {
 
 async function seedCategories(): Promise<void> {
   for (const [slug, name] of CATEGORIES) {
-    await prisma.productCategory.upsert({ where: { slug }, update: { name }, create: { slug, name } });
+    await prisma.productCategory.upsert({
+      where: { slug },
+      update: { name },
+      create: { slug, name },
+    });
   }
 }
 
@@ -82,7 +86,9 @@ async function seedFirstAdmin(): Promise<void> {
     return;
   }
   if (password.length < PASSWORD_POLICY.minLength) {
-    throw new Error(`SEED_ADMIN_PASSWORD precisa ter pelo menos ${PASSWORD_POLICY.minLength} caracteres.`);
+    throw new Error(
+      `SEED_ADMIN_PASSWORD precisa ter pelo menos ${PASSWORD_POLICY.minLength} caracteres.`,
+    );
   }
 
   const existing = await prisma.user.findUnique({ where: { email } });

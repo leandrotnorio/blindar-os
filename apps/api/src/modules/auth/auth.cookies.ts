@@ -1,5 +1,9 @@
 import type { CookieOptions, Response } from 'express';
-import { ACCESS_TOKEN_TTL_SECONDS, AUTH_COOKIES, REFRESH_TOKEN_TTL_SECONDS } from '@blindar/contracts';
+import {
+  ACCESS_TOKEN_TTL_SECONDS,
+  AUTH_COOKIES,
+  REFRESH_TOKEN_TTL_SECONDS,
+} from '@blindar/contracts';
 import type { Env } from '../../config/env';
 import { MFA_PENDING_TTL_SECONDS } from './auth.constants';
 
@@ -10,7 +14,13 @@ import { MFA_PENDING_TTL_SECONDS } from './auth.constants';
  * ao montar as páginas no servidor.
  */
 function base(env: Env, maxAgeSeconds: number, httpOnly = true): CookieOptions {
-  return { httpOnly, secure: env.COOKIE_SECURE, sameSite: 'strict', path: '/', maxAge: maxAgeSeconds * 1000 };
+  return {
+    httpOnly,
+    secure: env.COOKIE_SECURE,
+    sameSite: 'strict',
+    path: '/',
+    maxAge: maxAgeSeconds * 1000,
+  };
 }
 
 /** Opções para apagar um cookie: as mesmas da criação, sem prazo. */
@@ -18,7 +28,11 @@ function clearOptions(env: Env): CookieOptions {
   return { httpOnly: true, secure: env.COOKIE_SECURE, sameSite: 'strict', path: '/' };
 }
 
-export function setSessionCookies(res: Response, env: Env, tokens: { access: string; refresh: string }): void {
+export function setSessionCookies(
+  res: Response,
+  env: Env,
+  tokens: { access: string; refresh: string },
+): void {
   res.cookie(AUTH_COOKIES.ACCESS, tokens.access, base(env, ACCESS_TOKEN_TTL_SECONDS));
   res.cookie(AUTH_COOKIES.REFRESH, tokens.refresh, base(env, REFRESH_TOKEN_TTL_SECONDS));
 }

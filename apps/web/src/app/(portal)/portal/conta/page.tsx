@@ -37,10 +37,17 @@ export default async function AccountPage() {
               Alterar minha senha
             </AccountLink>
             <li>
-              <LogoutButton className="min-h-11 text-azul hover:underline" label="Sair deste dispositivo" />
+              <LogoutButton
+                className="min-h-11 text-azul hover:underline"
+                label="Sair deste dispositivo"
+              />
             </li>
             <li>
-              <LogoutButton everywhere className="min-h-11 text-azul hover:underline" label="Sair de todos os dispositivos" />
+              <LogoutButton
+                everywhere
+                className="min-h-11 text-azul hover:underline"
+                label="Sair de todos os dispositivos"
+              />
             </li>
           </ul>
         </Card>

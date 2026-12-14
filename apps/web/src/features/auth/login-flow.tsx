@@ -13,7 +13,12 @@ import { Field, fieldClass } from '@/components/ui/field';
 import { safeRedirect, send } from '@/features/portal/api-client';
 import { loginSchema, type LoginForm } from '@/features/portal/schemas';
 
-const codeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, 'O código tem 6 números.') });
+const codeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'O código tem 6 números.'),
+});
 type CodeForm = z.infer<typeof codeSchema>;
 
 type Step = 'credentials' | 'mfa' | 'mfa-setup';
@@ -38,7 +43,10 @@ export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
     defaultValues: { email: '', password: '' },
     mode: 'onTouched',
   });
-  const codeForm = useForm<CodeForm>({ resolver: zodResolver(codeSchema), defaultValues: { code: '' } });
+  const codeForm = useForm<CodeForm>({
+    resolver: zodResolver(codeSchema),
+    defaultValues: { code: '' },
+  });
 
   function finish(result: LoginNextStep | undefined) {
     if (result?.next === 'DONE') {
@@ -77,7 +85,10 @@ export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
 
   async function submitCode(values: CodeForm) {
     setError(undefined);
-    const response = await send<LoginNextStep>(step === 'mfa-setup' ? '/auth/mfa/confirm' : '/auth/mfa/verify', values);
+    const response = await send<LoginNextStep>(
+      step === 'mfa-setup' ? '/auth/mfa/confirm' : '/auth/mfa/verify',
+      values,
+    );
     if (!response.ok) {
       setError(response.message);
       codeForm.reset({ code: '' });
@@ -91,12 +102,27 @@ export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
     return (
       <form onSubmit={handleSubmit(submitCredentials)} noValidate className="flex flex-col gap-5">
         <Field label="E-mail" htmlFor="email" error={formState.errors.email?.message} required>
-          <input id="email" type="email" autoComplete="email" {...register('email')} className={fieldClass} />
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            {...register('email')}
+            className={fieldClass}
+          />
         </Field>
         <Field label="Senha" htmlFor="password" error={formState.errors.password?.message} required>
-          <input id="password" type="password" autoComplete="current-password" {...register('password')} className={fieldClass} />
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            {...register('password')}
+            className={fieldClass}
+          />
         </Field>
-        <Link href="/recuperar-senha" className="-mt-2 w-fit text-sm text-azul underline-offset-4 hover:underline">
+        <Link
+          href="/recuperar-senha"
+          className="-mt-2 w-fit text-sm text-azul underline-offset-4 hover:underline"
+        >
           Esqueci minha senha
         </Link>
         {error ? <Notice tone="danger">{error}</Notice> : null}
@@ -118,8 +144,9 @@ export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
           <p>Digite o código de 6 números do seu aplicativo autenticador.</p>
         ) : (
           <p>
-            Primeiro acesso da equipe: ative a verificação em duas etapas. Abra um aplicativo autenticador (Google
-            Authenticator, Microsoft Authenticator ou similar), leia o QR code e digite o código gerado.
+            Primeiro acesso da equipe: ative a verificação em duas etapas. Abra um aplicativo
+            autenticador (Google Authenticator, Microsoft Authenticator ou similar), leia o QR code
+            e digite o código gerado.
           </p>
         )}
       </div>
@@ -127,7 +154,11 @@ export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
       {step === 'mfa-setup' && setup ? (
         <div className="flex flex-col items-center gap-3">
           {/* QR code gerado pela API (data URL); não passa pelo otimizador de imagens */}
-          <img src={setup.qrDataUrl} alt="QR code para o aplicativo autenticador" className="size-48 border border-line-soft bg-white p-2" />
+          <img
+            src={setup.qrDataUrl}
+            alt="QR code para o aplicativo autenticador"
+            className="size-48 border border-line-soft bg-white p-2"
+          />
           <p className="text-center text-xs text-ink-muted">
             Não consegue ler? Digite esta chave no aplicativo:
             <br />
@@ -150,7 +181,11 @@ export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
       {error ? <Notice tone="danger">{error}</Notice> : null}
       <div className="flex flex-col gap-2">
         <Button type="submit" disabled={formState.isSubmitting}>
-          {formState.isSubmitting ? 'Conferindo…' : step === 'mfa-setup' ? 'Ativar e entrar' : 'Confirmar'}
+          {formState.isSubmitting
+            ? 'Conferindo…'
+            : step === 'mfa-setup'
+              ? 'Ativar e entrar'
+              : 'Confirmar'}
         </Button>
         <Button variant="ghost" onClick={() => window.location.reload()}>
           Voltar

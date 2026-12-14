@@ -19,7 +19,10 @@ function rolesFrom(accessToken: string): Role[] | null {
     if (!payload) {
       return null;
     }
-    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { roles?: unknown; exp?: unknown };
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as {
+      roles?: unknown;
+      exp?: unknown;
+    };
     if (typeof json.exp === 'number' && json.exp * 1000 < Date.now()) {
       return null;
     }
@@ -29,7 +32,9 @@ function rolesFrom(accessToken: string): Role[] | null {
   }
 }
 
-async function refreshSession(request: NextRequest): Promise<{ response: NextResponse; roles: Role[] } | null> {
+async function refreshSession(
+  request: NextRequest,
+): Promise<{ response: NextResponse; roles: Role[] } | null> {
   try {
     const result = await fetch(`${apiBase}/api/auth/refresh`, {
       method: 'POST',

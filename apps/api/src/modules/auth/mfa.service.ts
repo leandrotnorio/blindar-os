@@ -20,12 +20,18 @@ export class MfaService {
   ) {}
 
   async isEnabled(userId: string): Promise<boolean> {
-    const factor = await this.prisma.mfaFactor.findUnique({ where: { userId }, select: { enabledAt: true } });
+    const factor = await this.prisma.mfaFactor.findUnique({
+      where: { userId },
+      select: { enabledAt: true },
+    });
     return Boolean(factor?.enabledAt);
   }
 
   /** Gera (ou regera, se ainda não ativado) o segredo e devolve o QR code para o aplicativo. */
-  async startSetup(userId: string, email: string): Promise<{ otpauthUrl: string; qrDataUrl: string; secret: string }> {
+  async startSetup(
+    userId: string,
+    email: string,
+  ): Promise<{ otpauthUrl: string; qrDataUrl: string; secret: string }> {
     const existing = await this.prisma.mfaFactor.findUnique({ where: { userId } });
     if (existing?.enabledAt) {
       throw new Error('MFA já está ativo para este usuário.');

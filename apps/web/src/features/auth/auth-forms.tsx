@@ -16,7 +16,13 @@ export function SignupFormCard({ demo }: { demo: boolean }) {
       schema={signupSchema}
       defaultValues={{ name: '', email: '', phone: '', password: '', confirmPassword: '' }}
       endpoint="/auth/register"
-      toPayload={({ name, email, phone, password, acceptPrivacy }) => ({ name, email, phone, password, acceptPrivacy })}
+      toPayload={({ name, email, phone, password, acceptPrivacy }) => ({
+        name,
+        email,
+        phone,
+        password,
+        acceptPrivacy,
+      })}
       submitLabel="Criar conta"
       successMessage="Conta criada. Enviamos um link de confirmação para o seu e-mail."
       demo={demo}
