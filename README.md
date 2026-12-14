@@ -41,7 +41,7 @@ preencha `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD` com o
 primeiro administrador. Depois:
 
 ```bash
-pnpm infra:up                                           # PostgreSQL, Redis, Mailpit e MinIO
+pnpm infra:up                                           # PostgreSQL, Redis e Mailpit
 pnpm --filter @blindar/db exec prisma migrate dev --name inicial   # cria as tabelas
 pnpm --filter @blindar/db seed                          # perfis, permissões e o admin
 pnpm dev                                                # web em :3000, API em :4000, worker
