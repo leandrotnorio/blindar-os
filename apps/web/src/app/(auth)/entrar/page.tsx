@@ -24,8 +24,7 @@ export default async function LoginPage({
         <Link href="/cadastro" className="font-semibold text-azul hover:underline">
           Criar conta de cliente
         </Link>
-        <br />
-        É da equipe Blindar?{' '}
+        <br />É da equipe Blindar?{' '}
         <Link href="/equipe/entrar" className="font-semibold text-azul hover:underline">
           Acesso da equipe
         </Link>

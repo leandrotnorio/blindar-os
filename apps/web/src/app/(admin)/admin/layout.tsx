@@ -34,7 +34,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <nav aria-label="Menu administrativo">
           <NavList />
         </nav>
-        <LogoutButton redirectTo="/equipe/entrar" className="mt-auto min-h-11 px-3 text-sm text-ink-muted hover:text-ink" />
+        <LogoutButton
+          redirectTo="/equipe/entrar"
+          className="mt-auto min-h-11 px-3 text-sm text-ink-muted hover:text-ink"
+        />
       </aside>
 
       {/* Mobile e tablet: menu compacto que abre sem JavaScript */}
@@ -49,7 +52,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </summary>
           <nav aria-label="Menu administrativo" className="border-t border-line p-2">
             <NavList />
-            <LogoutButton redirectTo="/equipe/entrar" className="min-h-11 px-3 text-sm text-ink-muted" />
+            <LogoutButton
+              redirectTo="/equipe/entrar"
+              className="min-h-11 px-3 text-sm text-ink-muted"
+            />
           </nav>
         </details>
       </header>

@@ -32,14 +32,14 @@ import type { ChangeStatusDto, ListRequestsQueryDto } from './admin-requests.dto
 
 const PAGE_SIZE = 20;
 
-interface StoredItem {
+export interface StoredItem {
   quantity?: number;
   widthMm?: number | null;
   heightMm?: number | null;
   description?: string | null;
 }
 
-interface StoredAddress {
+export interface StoredAddress {
   cep?: string;
   street?: string;
   number?: string;

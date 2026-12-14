@@ -24,14 +24,7 @@ export function AuthShell({
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       {/* Painel da marca */}
       <aside className="relative hidden overflow-hidden bg-grafite lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <Image
-          src={image}
-          alt=""
-          fill
-          sizes="50vw"
-          className="object-cover opacity-30"
-          priority
-        />
+        <Image src={image} alt="" fill sizes="50vw" className="object-cover opacity-30" priority />
         <div
           aria-hidden
           className="absolute inset-0 bg-linear-to-t from-grafite via-grafite/70 to-grafite/40"
