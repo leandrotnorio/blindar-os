@@ -11,7 +11,7 @@ const entradas = [
     Icone: UserRound,
   },
   {
-    href: '/admin',
+    href: '/equipe/entrar',
     titulo: 'Sou da equipe',
     descricao: 'Painel administrativo, orçamentos e gestão da empresa.',
     Icone: Building2,

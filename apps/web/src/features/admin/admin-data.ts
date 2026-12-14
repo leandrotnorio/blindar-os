@@ -26,7 +26,7 @@ async function adminGet<T>(path: string): Promise<AdminLoaded<T>> {
     return { state: 'indisponivel' };
   }
   if (status === 401) {
-    redirect('/entrar?next=/admin');
+    redirect('/equipe/entrar?next=/admin');
   }
   if (status === 403) {
     return { state: 'sem-permissao' };

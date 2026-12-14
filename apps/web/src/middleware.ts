@@ -78,8 +78,9 @@ async function refreshSession(
   }
 }
 
-function toLogin(request: NextRequest): NextResponse {
-  const url = new URL('/entrar', request.url);
+function toLogin(request: NextRequest, isPortal: boolean): NextResponse {
+  // Cada área tem a sua tela de acesso
+  const url = new URL(isPortal ? '/entrar' : '/equipe/entrar', request.url);
   url.searchParams.set('next', `${request.nextUrl.pathname}${request.nextUrl.search}`);
   return NextResponse.redirect(url);
 }
@@ -105,7 +106,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   }
 
   if (!roles) {
-    return toLogin(request);
+    return toLogin(request, isPortal);
   }
 
   // Cada conta tem uma única área, a mesma regra da API: com qualquer perfil
