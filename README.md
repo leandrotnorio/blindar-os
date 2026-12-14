@@ -46,6 +46,17 @@ Depois de subir:
 - Saúde da API (pelo proxy do site): http://localhost:3000/api/health
 - Documentação da API (somente fora de produção): http://localhost:4000/api/docs
 
+## Portal do cliente
+
+Telas em `apps/web/src/app/(portal)/portal` e `apps/web/src/app/(auth)`:
+início, solicitar orçamento (formulário em etapas por categoria), orçamentos com
+aprovação ou recusa, projetos, atendimento, minha conta, entrar, criar conta e
+recuperar senha. Os formulários de cada categoria ficam em `packages/quote-rules`
+e a mesma validação será usada pela API.
+
+Enquanto o login e a API do portal não existem, `PORTAL_DEMO=true` no `.env` mostra
+dados de demonstração, sempre com aviso na tela. Em produção esse modo é ignorado.
+
 ## Comandos
 
 | Comando | O que faz |

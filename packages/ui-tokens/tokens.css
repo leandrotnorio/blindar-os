@@ -1,33 +1,47 @@
 /*
  * Tokens de design do BLINDAR OS (Tailwind CSS v4).
  *
- * ATENÇÃO — PROVISÓRIO: as cores "brand" abaixo são marcadores neutros até
- * recebermos a paleta oficial da Blindar Vidros (SVG do logotipo + códigos de cor).
- * Quando chegar, troque apenas os valores deste arquivo; nenhum componente usa
- * cor fixa, então todo o sistema muda junto.
+ * Paleta oficial da Blindar Vidros, a mesma do site institucional (blindarvidros):
+ * azul arquitetônico, grafite profundo, champagne metálico, prata cromada,
+ * carvão e branco mineral. Nenhum componente usa cor fixa: altere só este arquivo.
  */
 @theme {
-  /* Azul institucional — PROVISÓRIO */
-  --color-brand-50: oklch(0.97 0.02 250);
-  --color-brand-100: oklch(0.93 0.04 250);
-  --color-brand-500: oklch(0.55 0.15 250);
-  --color-brand-600: oklch(0.48 0.15 250);
-  --color-brand-700: oklch(0.41 0.13 250);
-  --color-brand-900: oklch(0.27 0.08 250);
+  /* Paleta oficial */
+  --color-azul: #123d5a;
+  --color-grafite: #171a1d;
+  --color-champagne: #c6b38a;
+  --color-prata: #c8cdd2;
+  --color-carvao: #292d30;
+  --color-mineral: #f4f1eb;
 
-  /* Neutros: base de texto, bordas e superfícies */
-  --color-ink: oklch(0.18 0.01 250);
-  --color-ink-muted: oklch(0.45 0.01 250);
-  --color-line: oklch(0.9 0.005 250);
-  --color-surface: oklch(1 0 0);
-  --color-surface-muted: oklch(0.975 0.003 250);
+  /* Escala derivada do azul arquitetônico (destaques, foco, links) */
+  --color-brand-50: #eef3f7;
+  --color-brand-100: #dce6ee;
+  --color-brand-500: #1b5479;
+  --color-brand-600: #123d5a;
+  --color-brand-700: #0e3049;
+  --color-brand-900: #0a2233;
+
+  /* Papéis semânticos */
+  --color-ink: #171a1d;
+  --color-ink-muted: #5b636a;
+  --color-line: #c8cdd2;
+  --color-line-soft: #e4e2dc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f1eb;
 
   /* Estados */
-  --color-success: oklch(0.55 0.13 150);
-  --color-warning: oklch(0.7 0.14 75);
-  --color-danger: oklch(0.55 0.19 27);
+  --color-success: #2f6b4f;
+  --color-success-soft: #e3efe8;
+  --color-warning: #8a6514;
+  --color-warning-soft: #f6ecd6;
+  --color-danger: #a63a2f;
+  --color-danger-soft: #f6e3e0;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Tipografia: Manrope para texto, Cormorant Garamond para títulos */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
 
-  --radius-card: 0.75rem;
+  /* Cantos retos, como no site */
+  --radius-card: 2px;
 }
