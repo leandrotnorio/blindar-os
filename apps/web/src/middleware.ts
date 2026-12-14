@@ -108,11 +108,13 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     return toLogin(request);
   }
 
+  // Cada conta tem uma única área, a mesma regra da API: com qualquer perfil
+  // interno é equipe (só /admin); sem perfil interno é cliente (só /portal)
   const internal = roles.some((role) => INTERNAL_ROLES.includes(role));
   if (!isPortal && !internal) {
     return NextResponse.redirect(new URL('/portal', request.url));
   }
-  if (isPortal && !roles.includes('CLIENTE')) {
+  if (isPortal && internal) {
     return NextResponse.redirect(new URL('/admin', request.url));
   }
 

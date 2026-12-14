@@ -89,6 +89,31 @@ Telas em `apps/web/src/app/(portal)/portal` e `apps/web/src/app/(auth)`; rotas d
 Com `PORTAL_DEMO=true` no `.env`, o portal abre sem login e com dados de demonstração,
 sempre com aviso na tela. Em produção esse modo é ignorado.
 
+## Painel: solicitações
+
+- `/admin/solicitacoes`: caixa de entrada com os pedidos enviados no portal, filtros por fase
+  (novas, em triagem, em orçamento, propostas, encerradas), busca por número, nome ou e-mail e
+  filtro por categoria. O dashboard mostra a contagem de cada fase.
+- `/admin/solicitacoes/[id]`: modelo com o desenho técnico, especificações (com destaque para
+  "orientação técnica"), medidas, endereço, prazo, visita, observações, fotos, contato do cliente
+  e histórico.
+- Mudança de estado na triagem: análise técnica, aguardando informações, aguardando medição,
+  composição de custos ou cancelado. Pedir informação ou cancelar exige uma mensagem, que vai
+  ao cliente por e-mail e aparece no portal. A API recusa se outra pessoa mudou o estado antes.
+- Quem vê: perfis com `quoteRequest.read` (admin, comercial, orçamentista, técnico). Quem muda o
+  estado: `quoteRequest.manage` (admin e comercial). Visualizações, downloads e mudanças ficam
+  na auditoria.
+
+### Separação entre painel e portal
+
+Cada conta pertence a uma área só. Com qualquer perfil interno, a conta é da equipe: entra
+apenas em `/admin` e não recebe a permissão `portal.access`, mesmo que o banco tenha um
+vínculo errado. Sem perfil interno, a conta é de cliente: entra apenas em `/portal` e só tem as
+permissões do portal. A regra vale no middleware do site e, principalmente, na API.
+
+Depois de atualizar o código, rode `pnpm --filter @blindar/db seed` para gravar a matriz de
+permissões atual (o administrador perde `portal.access`).
+
 ## Comandos
 
 | Comando          | O que faz                                      |

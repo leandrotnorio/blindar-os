@@ -143,6 +143,43 @@ export class MailService {
     });
   }
 
+  /** Avisa o cliente quando a equipe precisa de uma informação ou cancela a solicitação. */
+  async sendRequestStatusUpdate(
+    to: string,
+    name: string,
+    number: string,
+    kind: 'INFORMACOES' | 'CANCELADO',
+    message: string,
+    quoteId: string,
+  ) {
+    const url = this.quoteUrl(quoteId);
+    const asking = kind === 'INFORMACOES';
+    const lines = asking
+      ? [
+          `Olá, ${name}.`,
+          `Para seguir com a solicitação ${number}, nossa equipe precisa de uma informação:`,
+          message,
+          'Responda pelo atendimento do portal.',
+        ]
+      : [
+          `Olá, ${name}.`,
+          `A solicitação ${number} foi cancelada.`,
+          `Motivo: ${message}`,
+          'Se quiser retomar, fale com a gente pelo atendimento do portal.',
+        ];
+    await this.deliver({
+      to,
+      subject: asking
+        ? `Precisamos de uma informação sobre ${number} — Blindar Vidros`
+        : `Solicitação ${number} cancelada — Blindar Vidros`,
+      text: `${lines.join('\n\n')}\n\nVer no portal: ${url}`,
+      html: layout(asking ? 'Precisamos de uma informação' : 'Solicitação cancelada', lines, {
+        label: 'Ver no portal',
+        url,
+      }),
+    });
+  }
+
   async sendDecisionRecorded(
     to: string,
     name: string,

@@ -1,4 +1,4 @@
-import { ALL_PERMISSIONS, PERMISSIONS, type Permission } from './permissions';
+import { PERMISSIONS, STAFF_PERMISSIONS, type Permission } from './permissions';
 import type { Role } from './roles';
 
 const P = PERMISSIONS;
@@ -6,9 +6,13 @@ const P = PERMISSIONS;
 /**
  * Matriz de permissões por perfil, conforme o documento de arquitetura.
  * É gravada no banco pelo seed; a API sempre lê do banco.
+ *
+ * Separação de áreas: perfis internos nunca têm permissões do portal, e o
+ * perfil CLIENTE só tem as do portal. Assim o administrador não entra no
+ * portal do cliente e o cliente não entra no painel.
  */
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  ADMIN: ALL_PERMISSIONS,
+  ADMIN: STAFF_PERMISSIONS,
   COMERCIAL: [
     P.DASHBOARD_READ,
     P.CUSTOMER_READ,

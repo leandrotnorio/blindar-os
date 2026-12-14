@@ -7,6 +7,7 @@ import { AuthorizationGuard } from './common/auth/authorization.guard';
 import { CsrfGuard } from './common/auth/csrf.guard';
 import { loggerParams } from './common/logging/logger.config';
 import { ENV, Env } from './config/env';
+import { AdminModule } from './modules/admin/admin.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
@@ -33,6 +34,7 @@ export class AppModule {
         AuthModule,
         HealthModule,
         PortalModule,
+        AdminModule,
       ],
       providers: [
         { provide: ENV, useValue: env },
