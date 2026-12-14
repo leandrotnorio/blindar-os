@@ -1,8 +1,7 @@
 {
   "extends": "@blindar/config/tsconfig.base.json",
   "compilerOptions": {
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "moduleResolution": "node16",
     "outDir": "./dist",
     "rootDir": ".",
     "experimentalDecorators": true,
