@@ -16,7 +16,11 @@ function layout(
   title: string,
   paragraphs: string[],
   action?: { label: string; url: string },
+  highlight?: string,
 ): string {
+  const code = highlight
+    ? `<p style="margin:8px 0 24px;font-size:32px;font-weight:700;letter-spacing:.3em;font-family:monospace">${escapeHtml(highlight)}</p>`
+    : '';
   const body = paragraphs.map((p) => `<p style="margin:0 0 16px">${escapeHtml(p)}</p>`).join('');
   const button = action
     ? `<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="background:#123d5a;color:#ffffff;padding:14px 24px;text-decoration:none;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px">${escapeHtml(action.label)}</a></p>`
@@ -25,7 +29,7 @@ function layout(
 <div style="max-width:560px;margin:0 auto;padding:32px 24px">
 <p style="margin:0 0 24px;font-size:18px;font-weight:700;letter-spacing:.04em">BLINDAR VIDROS</p>
 <div style="background:#ffffff;padding:32px;border:1px solid #e4e2dc">
-<h1 style="margin:0 0 16px;font-size:22px">${escapeHtml(title)}</h1>${body}${button}
+<h1 style="margin:0 0 16px;font-size:22px">${escapeHtml(title)}</h1>${code}${body}${button}
 </div>
 <p style="margin:16px 0 0;font-size:12px;color:#5b636a">Mensagem automática do portal Blindar Vidros. Não responda este e-mail.</p>
 </div></body></html>`;
@@ -95,6 +99,22 @@ export class MailService {
       subject: 'Sua senha foi alterada — Blindar Vidros',
       text: lines.join('\n\n'),
       html: layout('Senha alterada', lines),
+    });
+  }
+
+  /** Código de verificação do login da equipe. */
+  async sendLoginCode(to: string, name: string, code: string): Promise<void> {
+    const lines = [
+      `Olá, ${name}.`,
+      `Seu código de acesso ao BLINDAR OS é ${code}. Ele vale por 10 minutos e só pode ser usado uma vez.`,
+      'Se não foi você que tentou entrar, troque sua senha imediatamente: alguém pode conhecê-la.',
+    ];
+    const html = layout('Seu código de acesso', lines, undefined, code);
+    await this.deliver({
+      to,
+      subject: `${code} é seu código de acesso — Blindar Vidros`,
+      text: lines.join('\n\n'),
+      html,
     });
   }
 

@@ -15,7 +15,7 @@ export interface AccessTokenPayload {
   roles: Role[];
 }
 
-export type MfaPurpose = 'mfa' | 'mfa-setup';
+export type MfaPurpose = 'mfa';
 
 export interface MfaPendingPayload {
   sub: string;

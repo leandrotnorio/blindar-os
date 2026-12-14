@@ -18,10 +18,6 @@
     "studio": "prisma studio",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "prisma": {
-    "schema": "prisma/schema.prisma",
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
     "@prisma/client": "^6.1.0"
   },

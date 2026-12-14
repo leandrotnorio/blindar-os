@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ShieldCheck } from 'lucide-react';
+import { MailCheck } from 'lucide-react';
 import type { LoginNextStep } from '@blindar/contracts';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/card';
@@ -21,22 +21,15 @@ const codeSchema = z.object({
 });
 type CodeForm = z.infer<typeof codeSchema>;
 
-type Step = 'credentials' | 'mfa' | 'mfa-setup';
-
-interface MfaSetup {
-  qrDataUrl: string;
-  secret: string;
-}
-
 /**
- * Login em até duas etapas. Clientes entram só com e-mail e senha; a equipe
- * confirma com o código do aplicativo autenticador (e configura o MFA no
- * primeiro acesso).
+ * Login em até duas etapas. Clientes entram com e-mail e senha; a equipe
+ * confirma com um código de 6 números enviado para o e-mail.
  */
 export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
-  const [step, setStep] = useState<Step>('credentials');
+  const [step, setStep] = useState<'credentials' | 'code'>('credentials');
+  const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
-  const [setup, setSetup] = useState<MfaSetup>();
+  const [info, setInfo] = useState<string>();
 
   const credentials = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -69,32 +62,34 @@ export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
       return;
     }
     if (response.data.next === 'MFA') {
-      setStep('mfa');
-    } else if (response.data.next === 'MFA_SETUP') {
-      const started = await send<MfaSetup>('/auth/mfa/setup');
-      if (!started.ok || !started.data) {
-        setError(started.message);
-        return;
-      }
-      setSetup(started.data);
-      setStep('mfa-setup');
-    } else {
-      finish(response.data);
+      setEmail(values.email);
+      setStep('code');
+      return;
     }
+    finish(response.data);
   }
 
   async function submitCode(values: CodeForm) {
     setError(undefined);
-    const response = await send<LoginNextStep>(
-      step === 'mfa-setup' ? '/auth/mfa/confirm' : '/auth/mfa/verify',
-      values,
-    );
+    setInfo(undefined);
+    const response = await send<LoginNextStep>('/auth/mfa/verify', values);
     if (!response.ok) {
       setError(response.message);
       codeForm.reset({ code: '' });
       return;
     }
     finish(response.data);
+  }
+
+  async function resend() {
+    setError(undefined);
+    const response = await send('/auth/mfa/resend');
+    if (response.ok) {
+      setInfo('Enviamos um código novo. O anterior deixou de valer.');
+      codeForm.reset({ code: '' });
+    } else {
+      setError(response.message);
+    }
   }
 
   if (step === 'credentials') {
@@ -139,33 +134,12 @@ export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
   return (
     <form onSubmit={handleSubmit(submitCode)} noValidate className="flex flex-col gap-5">
       <div className="flex items-start gap-3 rounded-card border border-brand-100 bg-brand-50 p-4 text-sm text-brand-900">
-        <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0" />
-        {step === 'mfa' ? (
-          <p>Digite o código de 6 números do seu aplicativo autenticador.</p>
-        ) : (
-          <p>
-            Primeiro acesso da equipe: ative a verificação em duas etapas. Abra um aplicativo
-            autenticador (Google Authenticator, Microsoft Authenticator ou similar), leia o QR code
-            e digite o código gerado.
-          </p>
-        )}
+        <MailCheck aria-hidden className="mt-0.5 size-5 shrink-0" />
+        <p>
+          Enviamos um código de 6 números para <strong className="break-all">{email}</strong>. Ele
+          vale por 10 minutos. Confira também a caixa de spam.
+        </p>
       </div>
-
-      {step === 'mfa-setup' && setup ? (
-        <div className="flex flex-col items-center gap-3">
-          {/* QR code gerado pela API (data URL); não passa pelo otimizador de imagens */}
-          <img
-            src={setup.qrDataUrl}
-            alt="QR code para o aplicativo autenticador"
-            className="size-48 border border-line-soft bg-white p-2"
-          />
-          <p className="text-center text-xs text-ink-muted">
-            Não consegue ler? Digite esta chave no aplicativo:
-            <br />
-            <code className="select-all break-all font-mono text-sm text-ink">{setup.secret}</code>
-          </p>
-        </div>
-      ) : null}
 
       <Field label="Código" htmlFor="code" error={formState.errors.code?.message} required>
         <input
@@ -178,14 +152,14 @@ export function LoginFlow({ next, demo }: { next?: string; demo: boolean }) {
           className={`${fieldClass} text-center font-mono text-2xl tracking-[0.5em]`}
         />
       </Field>
+      {info ? <Notice tone="success">{info}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
       <div className="flex flex-col gap-2">
         <Button type="submit" disabled={formState.isSubmitting}>
-          {formState.isSubmitting
-            ? 'Conferindo…'
-            : step === 'mfa-setup'
-              ? 'Ativar e entrar'
-              : 'Confirmar'}
+          {formState.isSubmitting ? 'Conferindo…' : 'Confirmar e entrar'}
+        </Button>
+        <Button variant="ghost" onClick={() => void resend()}>
+          Reenviar código
         </Button>
         <Button variant="ghost" onClick={() => window.location.reload()}>
           Voltar

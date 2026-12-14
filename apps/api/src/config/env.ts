@@ -21,15 +21,8 @@ const envSchema = z
     DATABASE_URL: z.string().url(),
     REDIS_URL: z.string().url(),
 
-    /** Segredo de assinatura do token de acesso (mínimo 32 caracteres aleatórios) */
+    /** Segredo de assinatura dos tokens e dos códigos de verificação (mínimo 32 caracteres aleatórios) */
     JWT_ACCESS_SECRET: z.string().min(32, 'precisa ter pelo menos 32 caracteres'),
-    /** Chave de 32 bytes em base64 para cifrar os segredos do MFA */
-    MFA_ENCRYPTION_KEY: z
-      .string()
-      .refine(
-        (value) => Buffer.from(value, 'base64').length === 32,
-        'precisa ter 32 bytes em base64',
-      ),
     /** Cookies só por HTTPS. Padrão: ligado em produção. */
     COOKIE_SECURE: booleanString.optional(),
 

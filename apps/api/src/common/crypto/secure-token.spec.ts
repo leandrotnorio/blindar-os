@@ -1,6 +1,4 @@
-import { decryptSecret, encryptSecret, generateToken, safeEqual, sha256 } from './secure-token';
-
-const KEY = Buffer.alloc(32, 7).toString('base64');
+import { generateNumericCode, generateToken, hmacSha256, safeEqual, sha256 } from './secure-token';
 
 describe('secure-token', () => {
   it('gera tokens diferentes e longos', () => {
@@ -22,20 +20,14 @@ describe('secure-token', () => {
     expect(safeEqual('abc', 'abcd')).toBe(false);
   });
 
-  it('cifra e decifra segredos', () => {
-    const cipher = encryptSecret('JBSWY3DPEHPK3PXP', KEY);
-    expect(cipher).not.toContain('JBSWY3DPEHPK3PXP');
-    expect(decryptSecret(cipher, KEY)).toBe('JBSWY3DPEHPK3PXP');
+  it('gera códigos de 6 dígitos, inclusive com zeros à esquerda', () => {
+    for (let i = 0; i < 200; i += 1) {
+      expect(generateNumericCode()).toMatch(/^\d{6}$/);
+    }
   });
 
-  it('recusa segredo adulterado', () => {
-    const [version, iv, tag, data] = encryptSecret('segredo', KEY).split('.');
-    const adulterado = [version, iv, tag, `${data}AA`].join('.');
-    expect(() => decryptSecret(adulterado, KEY)).toThrow();
-  });
-
-  it('recusa chave errada', () => {
-    const cipher = encryptSecret('segredo', KEY);
-    expect(() => decryptSecret(cipher, Buffer.alloc(32, 9).toString('base64'))).toThrow();
+  it('o HMAC depende do segredo', () => {
+    expect(hmacSha256('123456', 'segredo-a')).toBe(hmacSha256('123456', 'segredo-a'));
+    expect(hmacSha256('123456', 'segredo-a')).not.toBe(hmacSha256('123456', 'segredo-b'));
   });
 });

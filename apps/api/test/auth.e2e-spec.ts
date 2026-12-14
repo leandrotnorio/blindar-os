@@ -5,7 +5,6 @@
 import 'reflect-metadata';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { authenticator } from 'otplib';
 import request from 'supertest';
 import * as argon2 from 'argon2';
 import { PERMISSIONS } from '@blindar/contracts';
@@ -19,6 +18,14 @@ class InMemoryMailer implements Mailer {
   readonly messages: MailMessage[] = [];
   async send(message: MailMessage): Promise<void> {
     this.messages.push(message);
+  }
+  lastCodeFor(to: string): string {
+    const message = [...this.messages].reverse().find((m) => m.to === to && m.subject.includes('código'));
+    const match = message?.subject.match(/^(\d{6})/);
+    if (!match?.[1]) {
+      throw new Error(`Nenhum código enviado para ${to}`);
+    }
+    return match[1];
   }
   lastTokenFor(to: string): string {
     const message = [...this.messages]
@@ -257,33 +264,30 @@ describe('Autenticação (E2E com banco)', () => {
     expect(user.sessions.every((session) => session.revokedAt !== null)).toBe(true);
   });
 
-  it('equipe: senha → configuração do MFA → código → painel', async () => {
+  it('equipe: senha → código por e-mail → painel', async () => {
     const { agent, csrf } = await csrfAgent();
     const login = await agent
       .post('/api/auth/login')
       .set('x-csrf-token', csrf)
       .send({ email: ADMIN_EMAIL, password: PASSWORD })
       .expect(200);
-    expect(login.body).toEqual({ next: 'MFA_SETUP' });
+    expect(login.body).toEqual({ next: 'MFA' });
     // Sem o código, ainda não há sessão
     expect(cookieValue(login, 'bo_at')).toBeUndefined();
     await agent.get('/api/auth/me').expect(401);
 
-    const setup = await agent.post('/api/auth/mfa/setup').set('x-csrf-token', csrf).expect(200);
-    expect(setup.body.otpauthUrl).toContain('otpauth://totp/');
-    const factor = await prisma.mfaFactor.findFirstOrThrow({
-      where: { user: { email: ADMIN_EMAIL } },
+    const code = mailer.lastCodeFor(ADMIN_EMAIL);
+    const challenge = await prisma.mfaChallenge.findFirstOrThrow({
+      where: { user: { email: ADMIN_EMAIL }, usedAt: null },
     });
-    expect(factor.secretEncrypted).not.toContain(setup.body.secret);
+    // O código não é gravado no banco, só o HMAC
+    expect(challenge.codeHash).not.toContain(code);
 
-    await agent
-      .post('/api/auth/mfa/confirm')
-      .set('x-csrf-token', csrf)
-      .send({ code: '000000' })
-      .expect(401);
-    const code = authenticator.generate(setup.body.secret as string);
+    const wrong = code === '000000' ? '111111' : '000000';
+    await agent.post('/api/auth/mfa/verify').set('x-csrf-token', csrf).send({ code: wrong }).expect(401);
+
     const confirmed = await agent
-      .post('/api/auth/mfa/confirm')
+      .post('/api/auth/mfa/verify')
       .set('x-csrf-token', csrf)
       .send({ code })
       .expect(200);
@@ -296,5 +300,25 @@ describe('Autenticação (E2E com banco)', () => {
 
     await agent.post('/api/auth/logout').set('x-csrf-token', csrf).expect(204);
     await agent.get('/api/auth/me').expect(401);
+  });
+
+  it('o código da equipe vale uma vez só e cai após 5 erros', async () => {
+    const { agent, csrf } = await csrfAgent();
+    await agent
+      .post('/api/auth/login')
+      .set('x-csrf-token', csrf)
+      .send({ email: ADMIN_EMAIL, password: PASSWORD })
+      .expect(200);
+    const code = mailer.lastCodeFor(ADMIN_EMAIL);
+    const wrong = code === '000000' ? '111111' : '000000';
+
+    // Simula 4 erros anteriores; o 5º bloqueia o código
+    await prisma.mfaChallenge.updateMany({
+      where: { user: { email: ADMIN_EMAIL }, usedAt: null },
+      data: { attempts: 4 },
+    });
+    await agent.post('/api/auth/mfa/verify').set('x-csrf-token', csrf).send({ code: wrong }).expect(401);
+    // Nem o código certo vale mais
+    await agent.post('/api/auth/mfa/verify').set('x-csrf-token', csrf).send({ code }).expect(401);
   });
 });

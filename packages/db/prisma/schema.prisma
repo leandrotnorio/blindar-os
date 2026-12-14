@@ -173,7 +173,7 @@ model User {
   roles         UserRole[]
   sessions      Session[]
   authTokens    AuthToken[]
-  mfa           MfaFactor?
+  mfaChallenges MfaChallenge[]
   customer      Customer?
   notifications Notification[]
 }
@@ -261,16 +261,19 @@ model AuthToken {
   @@index([userId, purpose])
 }
 
-model MfaFactor {
-  id              String    @id @default(uuid())
-  userId          String    @unique
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Segredo TOTP cifrado com AES-256-GCM (chave fora do banco)
-  secretEncrypted String
-  enabledAt       DateTime?
-  /// Último intervalo de 30 s aceito, para impedir reuso do mesmo código
-  lastUsedStep    Int?
-  createdAt       DateTime  @default(now())
+/// Código de verificação em duas etapas enviado por e-mail no login da equipe.
+model MfaChallenge {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// HMAC-SHA256 do código; o código em si nunca é gravado
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }
 
 // ─── Clientes ───────────────────────────────────────────────────────────────

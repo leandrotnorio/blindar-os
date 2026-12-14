@@ -36,22 +36,22 @@ pnpm install
 cp .env.example .env
 ```
 
-No `.env`, gere os dois segredos (comandos estão comentados no próprio arquivo) e
+No `.env`, gere o segredo `JWT_ACCESS_SECRET` (o comando está comentado no próprio arquivo) e
 preencha `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD` com o
 primeiro administrador. Depois:
 
 ```bash
 pnpm infra:up                                           # PostgreSQL, Redis e Mailpit
-pnpm --filter @blindar/db exec prisma migrate dev --name inicial   # cria as tabelas
+pnpm --filter @blindar/db exec prisma migrate dev   # cria as tabelas
 pnpm --filter @blindar/db seed                          # perfis, permissões e o admin
 pnpm dev                                                # web em :3000, API em :4000, worker
 ```
 
 Depois de subir:
 
-- Site: http://localhost:3000 (entre com o admin do `.env`; no primeiro acesso o
-  sistema pede para configurar o aplicativo autenticador)
-- E-mails enviados (confirmação de conta, recuperação de senha): http://localhost:8025
+- Site: http://localhost:3000 (entre com o admin do `.env`; depois da senha chega um
+  código por e-mail, que localmente aparece no Mailpit)
+- E-mails enviados (códigos de acesso, confirmação de conta, recuperação de senha): http://localhost:8025
 - Saúde da API: http://localhost:3000/api/health
 - Documentação da API (somente fora de produção): http://localhost:4000/api/docs
 
@@ -65,7 +65,8 @@ estão em `packages/db/prisma/sql/protecoes.sql`, com as instruções no topo do
   trocado a cada uso. Reuso de um refresh já trocado encerra a sessão inteira.
 - CSRF por "double submit" (cookie `csrf_token` + cabeçalho `x-csrf-token`).
 - 5 senhas erradas seguidas bloqueiam a conta por 15 minutos; limites de tentativas por IP.
-- Equipe (ADMIN, COMERCIAL, ORÇAMENTISTA, TÉCNICO) entra sempre com MFA por aplicativo.
+- Equipe (ADMIN, COMERCIAL, ORÇAMENTISTA, TÉCNICO) entra sempre com segunda etapa: código de
+  6 números por e-mail, válido por 10 minutos, uso único, no máximo 5 tentativas.
 - Toda rota da API declara `@Public()`, `@Authenticated()` ou `@RequirePermissions(...)`.
 - Login, falhas, bloqueios, MFA, troca de senha e logout ficam na tabela de auditoria.
 

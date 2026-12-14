@@ -35,7 +35,7 @@ export interface IssuedSession {
 
 export type LoginResult =
   | { step: Extract<LoginNextStep, { next: 'DONE' }>; session: IssuedSession }
-  | { step: Extract<LoginNextStep, { next: 'MFA' | 'MFA_SETUP' }>; mfaPending: string };
+  | { step: Extract<LoginNextStep, { next: 'MFA' }>; mfaPending: string };
 
 const isInternal = (roles: Role[]) => roles.some((role) => INTERNAL_ROLES.includes(role));
 const homeFor = (roles: Role[]) => (isInternal(roles) ? '/admin' : '/portal');
@@ -214,16 +214,16 @@ export class AuthService {
     const roles = loaded?.roles ?? [];
 
     if (isInternal(roles)) {
-      const enabled = await this.mfa.isEnabled(user.id);
-      const purpose = enabled ? 'mfa' : 'mfa-setup';
+      // Equipe: a sessão só abre depois do código enviado por e-mail
+      await this.mfa.sendCode(user.id);
       await this.audit.record({
-        action: 'auth.login.senha_ok_aguardando_mfa',
+        action: 'auth.login.senha_ok_codigo_enviado',
         actorId: user.id,
         client,
       });
       return {
-        step: { next: enabled ? 'MFA' : 'MFA_SETUP' },
-        mfaPending: await this.tokens.signMfaPending({ sub: user.id, purpose }),
+        step: { next: 'MFA' },
+        mfaPending: await this.tokens.signMfaPending({ sub: user.id, purpose: 'mfa' }),
       };
     }
 
@@ -235,33 +235,10 @@ export class AuthService {
 
   // ── MFA ───────────────────────────────────────────────────────────────────
 
-  async startMfaSetup(pendingToken: string | undefined) {
-    const userId = await this.requirePending(pendingToken, 'mfa-setup');
-    const user = await this.prisma.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { email: true },
-    });
-    return this.mfa.startSetup(userId, user.email);
-  }
-
-  async confirmMfaSetup(
-    pendingToken: string | undefined,
-    code: string,
-    client: ClientInfo,
-  ): Promise<IssuedSession> {
-    const userId = await this.requirePending(pendingToken, 'mfa-setup');
-    if (!(await this.mfa.verify(userId, code, { activating: true }))) {
-      await this.audit.record({ action: 'auth.mfa.ativacao_falha', actorId: userId, client });
-      throw new UnauthorizedException('Código incorreto. Confira o aplicativo e tente de novo.');
-    }
-    await this.audit.record({
-      action: 'auth.mfa.ativado',
-      actorId: userId,
-      entity: 'User',
-      entityId: userId,
-      client,
-    });
-    return this.finishMfaLogin(userId, client);
+  async resendMfaCode(pendingToken: string | undefined, client: ClientInfo): Promise<void> {
+    const userId = await this.requirePending(pendingToken);
+    await this.mfa.sendCode(userId);
+    await this.audit.record({ action: 'auth.mfa.codigo_reenviado', actorId: userId, client });
   }
 
   async verifyMfa(
@@ -269,11 +246,17 @@ export class AuthService {
     code: string,
     client: ClientInfo,
   ): Promise<IssuedSession> {
-    const userId = await this.requirePending(pendingToken, 'mfa');
-    if (!(await this.mfa.verify(userId, code))) {
-      await this.audit.record({ action: 'auth.mfa.falha', actorId: userId, client });
-      throw new UnauthorizedException('Código incorreto ou já usado. Aguarde o próximo código.');
+    const userId = await this.requirePending(pendingToken);
+    const result = await this.mfa.verify(userId, code);
+    if (result !== 'ok') {
+      await this.audit.record({ action: `auth.mfa.${result}`, actorId: userId, client });
+      throw new UnauthorizedException(
+        result === 'incorreto'
+          ? 'Código incorreto. Confira o e-mail e tente de novo.'
+          : 'Código expirado ou bloqueado por tentativas. Peça um novo código.',
+      );
     }
+    await this.audit.record({ action: 'auth.mfa.confirmado', actorId: userId, client });
     return this.finishMfaLogin(userId, client);
   }
 
@@ -285,11 +268,8 @@ export class AuthService {
     return this.openSession(userId, loaded.roles, client, true);
   }
 
-  private async requirePending(
-    token: string | undefined,
-    purpose: 'mfa' | 'mfa-setup',
-  ): Promise<string> {
-    const userId = token ? await this.tokens.verifyMfaPending(token, purpose) : null;
+  private async requirePending(token: string | undefined): Promise<string> {
+    const userId = token ? await this.tokens.verifyMfaPending(token, 'mfa') : null;
     if (!userId) {
       throw new UnauthorizedException('A etapa de verificação expirou. Entre novamente.');
     }

@@ -1,78 +1,78 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { authenticator } from 'otplib';
-import { toDataURL } from 'qrcode';
 import { ENV, type Env } from '../../config/env';
-import { decryptSecret, encryptSecret } from '../../common/crypto/secure-token';
+import { generateNumericCode, hmacSha256, safeEqual } from '../../common/crypto/secure-token';
 import { PrismaService } from '../../prisma/prisma.service';
+import { MailService } from '../mail/mail.service';
+import { MFA_CODE_MAX_ATTEMPTS, MFA_CODE_TTL_MINUTES } from './auth.constants';
 
-const ISSUER = 'Blindar Vidros';
-const STEP_SECONDS = 30;
+export type MfaCheck = 'ok' | 'incorreto' | 'expirado';
 
-// Aceita o código do intervalo atual e de um intervalo antes/depois (relógio do celular adiantado ou atrasado)
-authenticator.options = { window: 1, step: STEP_SECONDS };
-
-/** MFA por aplicativo autenticador (TOTP), obrigatório para a equipe. */
+/**
+ * Verificação em duas etapas da equipe por código enviado ao e-mail.
+ * O código vale por 10 minutos, aceita 5 tentativas e só pode ser usado uma vez.
+ * Um código novo invalida os anteriores.
+ */
 @Injectable()
 export class MfaService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly mail: MailService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
-  async isEnabled(userId: string): Promise<boolean> {
-    const factor = await this.prisma.mfaFactor.findUnique({
-      where: { userId },
-      select: { enabledAt: true },
-    });
-    return Boolean(factor?.enabledAt);
+  private hash(challengeId: string, code: string): string {
+    return hmacSha256(`${challengeId}:${code}`, this.env.JWT_ACCESS_SECRET);
   }
 
-  /** Gera (ou regera, se ainda não ativado) o segredo e devolve o QR code para o aplicativo. */
-  async startSetup(
-    userId: string,
-    email: string,
-  ): Promise<{ otpauthUrl: string; qrDataUrl: string; secret: string }> {
-    const existing = await this.prisma.mfaFactor.findUnique({ where: { userId } });
-    if (existing?.enabledAt) {
-      throw new Error('MFA já está ativo para este usuário.');
-    }
-    const secret = authenticator.generateSecret();
-    const secretEncrypted = encryptSecret(secret, this.env.MFA_ENCRYPTION_KEY);
-    await this.prisma.mfaFactor.upsert({
-      where: { userId },
-      create: { userId, secretEncrypted },
-      update: { secretEncrypted, lastUsedStep: null },
+  async sendCode(userId: string): Promise<void> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { email: true, name: true },
     });
-    const otpauthUrl = authenticator.keyuri(email, ISSUER, secret);
-    return { otpauthUrl, qrDataUrl: await toDataURL(otpauthUrl), secret };
+    const code = generateNumericCode();
+    const now = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.mfaChallenge.updateMany({ where: { userId, usedAt: null }, data: { usedAt: now } });
+      const challenge = await tx.mfaChallenge.create({
+        data: {
+          userId,
+          codeHash: '',
+          expiresAt: new Date(now.getTime() + MFA_CODE_TTL_MINUTES * 60_000),
+        },
+      });
+      await tx.mfaChallenge.update({
+        where: { id: challenge.id },
+        data: { codeHash: this.hash(challenge.id, code) },
+      });
+    });
+
+    await this.mail.sendLoginCode(user.email, user.name, code);
   }
 
-  /**
-   * Confere o código. Cada código só vale uma vez: o intervalo aceito fica
-   * registrado e códigos do mesmo intervalo (ou anteriores) são recusados.
-   */
-  async verify(userId: string, code: string, { activating = false } = {}): Promise<boolean> {
-    const factor = await this.prisma.mfaFactor.findUnique({ where: { userId } });
-    if (!factor || (!activating && !factor.enabledAt) || (activating && factor.enabledAt)) {
-      return false;
-    }
-    const secret = decryptSecret(factor.secretEncrypted, this.env.MFA_ENCRYPTION_KEY);
-    const delta = authenticator.checkDelta(code, secret);
-    if (delta === null) {
-      return false;
-    }
-    const step = Math.floor(Date.now() / 1000 / STEP_SECONDS) + delta;
-    if (factor.lastUsedStep !== null && step <= factor.lastUsedStep) {
-      return false;
-    }
-    // Atualização condicional: se dois pedidos chegarem juntos com o mesmo código, só um passa
-    const updated = await this.prisma.mfaFactor.updateMany({
-      where: {
-        id: factor.id,
-        OR: [{ lastUsedStep: null }, { lastUsedStep: { lt: step } }],
-      },
-      data: { lastUsedStep: step, ...(activating ? { enabledAt: new Date() } : {}) },
+  async verify(userId: string, code: string): Promise<MfaCheck> {
+    const challenge = await this.prisma.mfaChallenge.findFirst({
+      where: { userId, usedAt: null },
+      orderBy: { createdAt: 'desc' },
     });
-    return updated.count === 1;
+    if (!challenge || challenge.expiresAt <= new Date() || challenge.attempts >= MFA_CODE_MAX_ATTEMPTS) {
+      return 'expirado';
+    }
+
+    if (!safeEqual(this.hash(challenge.id, code), challenge.codeHash)) {
+      const attempts = challenge.attempts + 1;
+      await this.prisma.mfaChallenge.update({
+        where: { id: challenge.id },
+        data: { attempts, ...(attempts >= MFA_CODE_MAX_ATTEMPTS ? { usedAt: new Date() } : {}) },
+      });
+      return attempts >= MFA_CODE_MAX_ATTEMPTS ? 'expirado' : 'incorreto';
+    }
+
+    // Atualização condicional: o mesmo código não serve duas vezes, nem em pedidos simultâneos
+    const used = await this.prisma.mfaChallenge.updateMany({
+      where: { id: challenge.id, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    return used.count === 1 ? 'ok' : 'expirado';
   }
 }

@@ -7,7 +7,7 @@ export const AUTH_COOKIES = {
   ACCESS: 'bo_at',
   /** Refresh token opaco, 14 dias, trocado a cada uso */
   REFRESH: 'bo_rt',
-  /** Etapa intermediária do login da equipe (código MFA), 5 minutos */
+  /** Etapa intermediária do login da equipe (código por e-mail), 10 minutos */
   MFA_PENDING: 'bo_mfa',
   /** Token anti-CSRF lido pelo navegador e devolvido no cabeçalho */
   CSRF: 'csrf_token',
@@ -22,8 +22,7 @@ export const REFRESH_TOKEN_TTL_SECONDS = 14 * 24 * 60 * 60;
 export const PASSWORD_POLICY = { minLength: 12, maxLength: 128 } as const;
 
 /** Resposta do login: o que o site deve fazer em seguida. */
-export type LoginNextStep =
-  { next: 'DONE'; redirectTo: string } | { next: 'MFA' } | { next: 'MFA_SETUP' };
+export type LoginNextStep = { next: 'DONE'; redirectTo: string } | { next: 'MFA' };
 
 export interface MeResponse {
   id: string;

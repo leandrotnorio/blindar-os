@@ -5,7 +5,6 @@ const valido = {
   DATABASE_URL: 'postgresql://usuario:segredo@localhost:5432/blindar_os',
   REDIS_URL: 'redis://localhost:6379',
   JWT_ACCESS_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres',
-  MFA_ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
 };
 
 describe('loadEnv', () => {
@@ -40,7 +39,6 @@ describe('loadEnv', () => {
 
   it('recusa segredos fracos', () => {
     expect(() => loadEnv({ ...valido, JWT_ACCESS_SECRET: 'curto' })).toThrow(/JWT_ACCESS_SECRET/);
-    expect(() => loadEnv({ ...valido, MFA_ENCRYPTION_KEY: 'abc' })).toThrow(/MFA_ENCRYPTION_KEY/);
   });
 
   it('não expõe o valor de um segredo na mensagem de erro', () => {

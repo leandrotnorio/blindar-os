@@ -4,7 +4,11 @@ export const LOCKOUT_MINUTES = 15;
 
 export const EMAIL_VERIFICATION_TTL_HOURS = 24;
 export const PASSWORD_RESET_TTL_MINUTES = 30;
-export const MFA_PENDING_TTL_SECONDS = 5 * 60;
+export const MFA_PENDING_TTL_SECONDS = 10 * 60;
+
+/** Código de verificação da equipe enviado por e-mail. */
+export const MFA_CODE_TTL_MINUTES = 10;
+export const MFA_CODE_MAX_ATTEMPTS = 5;
 
 /**
  * Janela em que um refresh token já trocado ainda é tolerado sem ser tratado

@@ -10,8 +10,6 @@ export const TEST_ENV_VARS = {
     process.env.DATABASE_URL ?? 'postgresql://blindar:blindar_local@localhost:5432/blindar_os_test',
   REDIS_URL: process.env.REDIS_URL ?? 'redis://localhost:6379',
   JWT_ACCESS_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres',
-  // 32 bytes em base64 ("0123456789abcdef0123456789abcdef")
-  MFA_ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
 } as const;
 
 export function testEnv(overrides: Record<string, string> = {}): Env {

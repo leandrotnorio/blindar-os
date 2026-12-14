@@ -77,7 +77,7 @@ export class AuthController {
   }
 
   @Public()
-  @strict(5)
+  @strict(10)
   @Post('login')
   @HttpCode(200)
   async login(
@@ -94,32 +94,13 @@ export class AuthController {
     return result.step;
   }
 
+  /** Envia um novo código para o e-mail (o anterior deixa de valer). */
   @Public()
-  @strict(5)
-  @Post('mfa/setup')
-  @HttpCode(200)
-  startMfaSetup(@Req() req: Request) {
-    return this.auth.startMfaSetup(cookie(req, AUTH_COOKIES.MFA_PENDING));
-  }
-
-  @Public()
-  @strict(5)
-  @Post('mfa/confirm')
-  @HttpCode(200)
-  async confirmMfaSetup(
-    @Body() dto: MfaCodeDto,
-    @Req() req: Request,
-    @Client() client: ClientInfo,
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<LoginNextStep> {
-    const session = await this.auth.confirmMfaSetup(
-      cookie(req, AUTH_COOKIES.MFA_PENDING),
-      dto.code,
-      client,
-    );
-    clearMfaPendingCookie(res, this.env);
-    setSessionCookies(res, this.env, session);
-    return { next: 'DONE', redirectTo: session.redirectTo };
+  @strict(3)
+  @Post('mfa/resend')
+  @HttpCode(204)
+  async resendMfaCode(@Req() req: Request, @Client() client: ClientInfo): Promise<void> {
+    await this.auth.resendMfaCode(cookie(req, AUTH_COOKIES.MFA_PENDING), client);
   }
 
   @Public()
