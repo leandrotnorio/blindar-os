@@ -2,7 +2,7 @@
 
 Sistema de gestão, orçamentos e relacionamento com clientes da **Blindar Vidros**.
 
-Estado atual: **Etapa 2 — Banco de dados e autenticação.**
+Estado atual: **Etapa 4 — Portal do cliente funcionando com o banco.**
 A arquitetura completa está no documento "BLINDAR OS — Arquitetura e plano de implementação"
 e as decisões registradas ficam em [`docs/adr`](docs/adr).
 
@@ -72,11 +72,19 @@ estão em `packages/db/prisma/sql/protecoes.sql`, com as instruções no topo do
 
 ## Portal do cliente
 
-Telas em `apps/web/src/app/(portal)/portal` e `apps/web/src/app/(auth)`:
-início, solicitar orçamento (formulário em etapas por categoria), orçamentos com
-aprovação ou recusa, projetos, atendimento, minha conta, entrar, criar conta e
-recuperar senha. Os formulários de cada categoria ficam em `packages/quote-rules`
-e a mesma validação será usada pela API.
+Telas em `apps/web/src/app/(portal)/portal` e `apps/web/src/app/(auth)`; rotas da API em
+`apps/api/src/modules/portal`.
+
+- **Solicitar orçamento:** formulário em etapas por categoria (`packages/quote-rules`), validado
+  de novo na API. Medidas são gravadas em milímetros e marcadas como preliminares.
+- **Fotos e documentos:** até 10 arquivos de 10 MB (JPG, PNG, WEBP, HEIC ou PDF). O tipo é
+  conferido pelo conteúdo, não pelo nome. Ficam numa pasta privada (`.storage/` no ambiente
+  local) e só o dono baixa, pela API.
+- **Orçamentos:** lista, detalhe com linha do tempo e aprovação ou recusa da versão emitida,
+  uma única vez, com IP, navegador e hash do documento aceito. A aprovação cria o projeto.
+- **Atendimento e LGPD:** pedidos de atendimento e de cópia ou exclusão de dados.
+- **Isolamento:** toda consulta filtra pelo cliente da sessão; custos, margens e fornecedores
+  nunca são selecionados nas rotas do portal (testado em `apps/api/test/portal.e2e-spec.ts`).
 
 Com `PORTAL_DEMO=true` no `.env`, o portal abre sem login e com dados de demonstração,
 sempre com aviso na tela. Em produção esse modo é ignorado.

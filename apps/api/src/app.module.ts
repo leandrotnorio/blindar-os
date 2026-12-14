@@ -12,6 +12,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { MailModule } from './modules/mail/mail.module';
 import { PortalModule } from './modules/portal/portal.module';
+import { StorageModule } from './modules/storage/storage.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({})
@@ -28,6 +29,7 @@ export class AppModule {
         PrismaModule,
         AuditModule,
         MailModule,
+        StorageModule,
         AuthModule,
         HealthModule,
         PortalModule,

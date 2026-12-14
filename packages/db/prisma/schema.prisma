@@ -143,6 +143,12 @@ enum DataRequestKind {
   PORTABILIDADE
 }
 
+enum SupportStatus {
+  ABERTO
+  EM_ATENDIMENTO
+  RESOLVIDO
+}
+
 enum DataRequestStatus {
   ABERTO
   EM_ANDAMENTO
@@ -294,10 +300,11 @@ model Customer {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  addresses     CustomerAddress[]
-  quoteRequests QuoteRequest[]
-  quotes        Quote[]
-  attachments   Attachment[]
+  addresses       CustomerAddress[]
+  quoteRequests   QuoteRequest[]
+  quotes          Quote[]
+  attachments     Attachment[]
+  supportRequests SupportRequest[]
 
   @@index([email])
 }
@@ -746,6 +753,22 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([actorId, createdAt])
   @@index([action, createdAt])
+}
+
+/// Pedidos de atendimento abertos pelo cliente no portal.
+model SupportRequest {
+  id          String        @id @default(uuid())
+  customerId  String
+  customer    Customer      @relation(fields: [customerId], references: [id])
+  subject     String
+  quoteNumber String?
+  message     String
+  status      SupportStatus @default(ABERTO)
+  createdAt   DateTime      @default(now())
+  resolvedAt  DateTime?
+
+  @@index([status, createdAt])
+  @@index([customerId])
 }
 
 /// Pedidos de titulares de dados (LGPD).

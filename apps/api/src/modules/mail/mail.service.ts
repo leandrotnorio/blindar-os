@@ -118,6 +118,53 @@ export class MailService {
     });
   }
 
+  private quoteUrl(quoteId: string): string {
+    return new URL(`/portal/orcamentos/${quoteId}`, this.env.APP_URL).toString();
+  }
+
+  async sendQuoteRequestReceived(to: string, name: string, number: string, title: string, quoteId: string) {
+    const url = this.quoteUrl(quoteId);
+    const lines = [
+      `Olá, ${name}.`,
+      `Recebemos sua solicitação ${number}: ${title}.`,
+      'Nossa equipe vai analisar as informações e as medidas, que são preliminares até a conferência técnica. Você acompanha tudo pelo portal.',
+    ];
+    await this.deliver({
+      to,
+      subject: `Recebemos sua solicitação ${number} — Blindar Vidros`,
+      text: `${lines.join('\n\n')}\n\nAcompanhar: ${url}`,
+      html: layout('Solicitação recebida', lines, { label: 'Acompanhar no portal', url }),
+    });
+  }
+
+  async sendDecisionRecorded(
+    to: string,
+    name: string,
+    number: string,
+    decision: 'APROVADO' | 'RECUSADO',
+    quoteId: string,
+  ) {
+    const url = this.quoteUrl(quoteId);
+    const approved = decision === 'APROVADO';
+    const lines = approved
+      ? [
+          `Olá, ${name}.`,
+          `Registramos a aprovação da proposta ${number}. Obrigado pela confiança!`,
+          'Nossa equipe vai entrar em contato para os próximos passos, e o andamento aparece no portal.',
+        ]
+      : [
+          `Olá, ${name}.`,
+          `Registramos a recusa da proposta ${number}. Obrigado pelo retorno.`,
+          'Se quiser rever algum ponto, fale com a gente pelo atendimento do portal.',
+        ];
+    await this.deliver({
+      to,
+      subject: `Proposta ${number} ${approved ? 'aprovada' : 'recusada'} — Blindar Vidros`,
+      text: `${lines.join('\n\n')}\n\nVer proposta: ${url}`,
+      html: layout(approved ? 'Proposta aprovada' : 'Proposta recusada', lines, { label: 'Ver no portal', url }),
+    });
+  }
+
   /** Alguém tentou criar conta com um e-mail que já existe. Não revelamos isso na tela. */
   async sendAccountAlreadyExists(to: string, name: string): Promise<void> {
     const url = new URL('/recuperar-senha', this.env.APP_URL).toString();

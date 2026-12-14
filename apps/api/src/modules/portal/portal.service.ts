@@ -6,7 +6,7 @@ import type { AuthenticatedUser } from '../../common/auth/authenticated-user';
 import type { ClientInfo } from '../../common/http/client-info';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import type { UpdateProfileDto } from './portal.dto';
+import type { PrivacyRequestDto, SupportRequestDto, UpdateProfileDto } from './portal.dto';
 
 const PROJECT_STAGES: { status: ProjectStatus; label: string }[] = [
   { status: 'AGUARDANDO_MEDICAO', label: 'Medição técnica' },
@@ -157,5 +157,50 @@ export class PortalService {
         nextStep: project.events[0]?.title,
       };
     });
+  }
+
+  async createSupportRequest(user: AuthenticatedUser, dto: SupportRequestDto, client: ClientInfo) {
+    const request = await this.prisma.supportRequest.create({
+      data: {
+        customerId: this.customerIdOf(user),
+        subject: dto.subject,
+        quoteNumber: dto.quoteNumber || null,
+        message: dto.message,
+      },
+      select: { id: true },
+    });
+    await this.audit.record({
+      action: 'portal.atendimento.aberto',
+      actorId: user.id,
+      entity: 'SupportRequest',
+      entityId: request.id,
+      client,
+    });
+    return { id: request.id };
+  }
+
+  /** Pedido LGPD. Um pedido aberto do mesmo tipo não é duplicado. */
+  async createPrivacyRequest(user: AuthenticatedUser, dto: PrivacyRequestDto, client: ClientInfo) {
+    const customerId = this.customerIdOf(user);
+    const open = await this.prisma.dataSubjectRequest.findFirst({
+      where: { userId: user.id, kind: dto.kind, status: { in: ['ABERTO', 'EM_ANDAMENTO'] } },
+      select: { id: true },
+    });
+    if (open) {
+      return { id: open.id, alreadyOpen: true };
+    }
+    const request = await this.prisma.dataSubjectRequest.create({
+      data: { userId: user.id, customerId, kind: dto.kind, details: dto.details || null },
+      select: { id: true },
+    });
+    await this.audit.record({
+      action: 'portal.lgpd.pedido',
+      actorId: user.id,
+      entity: 'DataSubjectRequest',
+      entityId: request.id,
+      client,
+      metadata: { tipo: dto.kind },
+    });
+    return { id: request.id, alreadyOpen: false };
   }
 }

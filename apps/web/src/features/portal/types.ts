@@ -44,6 +44,8 @@ export interface PortalQuoteDetail extends PortalQuoteSummary {
   pdfUrl?: string;
   /** Pedido de informação aberto pela equipe. */
   pendingQuestion?: string;
+  /** Fotos e documentos enviados pelo cliente nesta solicitação. */
+  attachments?: { id: string; name: string; sizeBytes: number; mimeType: string }[];
 }
 
 export interface PortalProject {
