@@ -52,7 +52,10 @@ export function nextRequestStatuses(current: QuoteStatus): readonly QuoteStatus[
  * Estados em que a nota vai para o cliente (pergunta ou motivo) e por isso é
  * obrigatória. Nos demais, a nota fica só no histórico interno.
  */
-export const STATUS_NOTE_TO_CLIENT: readonly QuoteStatus[] = ['AGUARDANDO_INFORMACOES', 'CANCELADO'];
+export const STATUS_NOTE_TO_CLIENT: readonly QuoteStatus[] = [
+  'AGUARDANDO_INFORMACOES',
+  'CANCELADO',
+];
 
 /** Filtros da caixa de solicitações. */
 export const REQUEST_INBOX_FILTERS = {

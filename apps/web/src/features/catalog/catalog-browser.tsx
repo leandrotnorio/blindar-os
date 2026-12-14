@@ -9,10 +9,7 @@ import { ModelIllustration } from './model-illustration';
 
 /** Tira acentos e caixa para a busca achar "porta pivotante" ao digitar "pivo". */
 function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 /**
@@ -48,7 +45,10 @@ export function CatalogBrowser() {
       <div className="sticky top-16 z-20 -mx-4 flex flex-col gap-3 bg-mineral/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-[72px]">
         <label className="relative block">
           <span className="sr-only">Buscar modelo</span>
-          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
+          />
           <input
             type="search"
             value={query}
@@ -85,7 +85,9 @@ export function CatalogBrowser() {
           </nav>
         ) : (
           <p className="text-sm text-ink-muted" role="status">
-            {total === 0 ? 'Nenhum modelo encontrado.' : `${total} ${total === 1 ? 'modelo encontrado' : 'modelos encontrados'}`}
+            {total === 0
+              ? 'Nenhum modelo encontrado.'
+              : `${total} ${total === 1 ? 'modelo encontrado' : 'modelos encontrados'}`}
           </p>
         )}
       </div>
@@ -94,16 +96,25 @@ export function CatalogBrowser() {
         <div className="flex flex-col items-start gap-3 rounded-card border border-line-soft bg-surface p-6">
           <p className="font-display text-2xl">Não achou o que procura?</p>
           <p className="text-sm text-ink-muted">
-            Escolha "Vidro especial" ou "Box especial" e descreva o projeto, ou fale com nosso atendimento.
+            Escolha "Vidro especial" ou "Box especial" e descreva o projeto, ou fale com nosso
+            atendimento.
           </p>
-          <Link href="/portal/atendimento" className="text-sm font-semibold text-azul hover:underline">
+          <Link
+            href="/portal/atendimento"
+            className="text-sm font-semibold text-azul hover:underline"
+          >
             Falar com o atendimento
           </Link>
         </div>
       ) : null}
 
       {sections.map(({ category, models }) => (
-        <section key={category.id} id={category.id} aria-labelledby={`titulo-${category.id}`} className="flex scroll-mt-44 flex-col gap-4">
+        <section
+          key={category.id}
+          id={category.id}
+          aria-labelledby={`titulo-${category.id}`}
+          className="flex scroll-mt-44 flex-col gap-4"
+        >
           <div className="flex flex-col gap-1">
             <h2 id={`titulo-${category.id}`} className="font-display text-3xl font-medium">
               {category.name}
@@ -127,7 +138,11 @@ export function CatalogBrowser() {
                     'hover:-translate-y-1 hover:border-prata hover:shadow-[0_28px_50px_-30px_rgba(23,26,29,0.45)]',
                   )}
                 >
-                  <ModelIllustration category={category.id} type={type.value} className="aspect-[4/3] w-full" />
+                  <ModelIllustration
+                    category={category.id}
+                    type={type.value}
+                    className="aspect-[4/3] w-full"
+                  />
                   <div className="flex flex-1 flex-col gap-2 border-t border-line-soft p-4">
                     <h3 className="font-display text-xl font-medium leading-tight">{type.label}</h3>
                     {info ? (
@@ -141,7 +156,10 @@ export function CatalogBrowser() {
                     ) : null}
                     <span className="mt-auto flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-[0.16em] text-azul">
                       Escolher este modelo
-                      <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-1" />
+                      <ArrowRight
+                        aria-hidden
+                        className="size-3.5 transition-transform group-hover:translate-x-1"
+                      />
                     </span>
                   </div>
                 </Link>

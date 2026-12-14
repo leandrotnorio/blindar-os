@@ -72,7 +72,10 @@ export default async function SolicitacoesPage({
 
       {/* Filtros por fase */}
       <nav aria-label="Filtrar por fase" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        <FilterChip href={hrefWith(current, { filtro: undefined, pagina: undefined })} active={!filter}>
+        <FilterChip
+          href={hrefWith(current, { filtro: undefined, pagina: undefined })}
+          active={!filter}
+        >
           Todas{summary.state === 'ok' ? ` · ${summary.data.total}` : ''}
         </FilterChip>
         {FILTERS.map((item) => (
@@ -170,7 +173,8 @@ export default async function SolicitacoesPage({
                       {item.attachmentCount > 0 ? (
                         <span className="flex items-center gap-1">
                           <Paperclip aria-hidden className="size-3.5" />
-                          {item.attachmentCount} {item.attachmentCount === 1 ? 'arquivo' : 'arquivos'}
+                          {item.attachmentCount}{' '}
+                          {item.attachmentCount === 1 ? 'arquivo' : 'arquivos'}
                         </span>
                       ) : null}
                     </div>

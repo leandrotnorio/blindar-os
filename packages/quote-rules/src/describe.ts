@@ -34,7 +34,10 @@ export function describeDetails(category: CategoryDef, details: unknown): Descri
           ? { label: field.label, value: 'Precisa de orientação técnica', needsGuidance: true }
           : { label: field.label, value: optionLabel(field.options, value) },
       );
-    } else if (field.kind === 'number' && (typeof value === 'number' || typeof value === 'string')) {
+    } else if (
+      field.kind === 'number' &&
+      (typeof value === 'number' || typeof value === 'string')
+    ) {
       if (value !== '') {
         rows.push({ label: field.label, value: String(value) });
       }
@@ -55,7 +58,10 @@ export function describePlanning(planning: unknown): DescribedField[] {
     rows.push({ label: 'Prazo desejado', value: date ?? optionLabel(TIMELINES, data.timeline) });
   }
   if (typeof data.budgetRange === 'string') {
-    rows.push({ label: 'Investimento previsto', value: optionLabel(BUDGET_RANGES, data.budgetRange) });
+    rows.push({
+      label: 'Investimento previsto',
+      value: optionLabel(BUDGET_RANGES, data.budgetRange),
+    });
   }
   return rows;
 }

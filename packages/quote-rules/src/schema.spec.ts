@@ -21,7 +21,11 @@ const endereco = {
 
 const prazoEVisita = {
   planning: { timeline: '30-dias' as const, budgetRange: 'nao-informar' as const },
-  visit: { days: ['seg' as const, 'qua' as const], periods: ['manha' as const], contactPreference: 'whatsapp' as const },
+  visit: {
+    days: ['seg' as const, 'qua' as const],
+    periods: ['manha' as const],
+    contactPreference: 'whatsapp' as const,
+  },
 };
 
 const boxValido: QuoteRequestInput = {
@@ -193,7 +197,10 @@ describe('buildQuoteRequestSchema', () => {
 describe('modelos', () => {
   it('todo modelo do catálogo tem descrição e indicação', () => {
     for (const { category, type, info } of allModels()) {
-      expect({ modelo: `${category.id}:${type.value}`, ok: Boolean(info?.description && info.indicatedFor) }).toEqual({
+      expect({
+        modelo: `${category.id}:${type.value}`,
+        ok: Boolean(info?.description && info.indicatedFor),
+      }).toEqual({
         modelo: `${category.id}:${type.value}`,
         ok: true,
       });

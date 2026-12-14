@@ -212,7 +212,10 @@ describe('Painel: solicitações (E2E com banco)', () => {
       description: 'Banheiro da suíte',
       measures: '120 × 190 cm',
     });
-    expect(detail.body.planning).toContainEqual({ label: 'Prazo desejado', value: 'Em até 30 dias' });
+    expect(detail.body.planning).toContainEqual({
+      label: 'Prazo desejado',
+      value: 'Em até 30 dias',
+    });
     expect(detail.body.visit).toContainEqual({ label: 'Prefere contato por', value: 'Ligação' });
     expect(detail.body.history).toHaveLength(1);
     expect(detail.body.history[0].by).toBe('Cliente');
@@ -246,12 +249,17 @@ describe('Painel: solicitações (E2E com banco)', () => {
     await status({ from: 'SOLICITACAO_RECEBIDA', to: 'AGUARDANDO_INFORMACOES' }).expect(400);
 
     const question = 'Qual a altura do teto do banheiro, do piso até o forro?';
-    await status({ from: 'SOLICITACAO_RECEBIDA', to: 'AGUARDANDO_INFORMACOES', note: question })
-      .expect(200);
+    await status({
+      from: 'SOLICITACAO_RECEBIDA',
+      to: 'AGUARDANDO_INFORMACOES',
+      note: question,
+    }).expect(200);
     // A mesma mudança feita de novo (tela desatualizada) não sobrescreve
     await status({ from: 'SOLICITACAO_RECEBIDA', to: 'EM_ANALISE_TECNICA' }).expect(409);
 
-    const email = mailer.messages.find((m) => m.to === CARLA && m.subject.includes(number) && m.text.includes(question));
+    const email = mailer.messages.find(
+      (m) => m.to === CARLA && m.subject.includes(number) && m.text.includes(question),
+    );
     expect(email).toBeDefined();
 
     const seen = await carla.agent.get(`/api/portal/quotes/${quoteId}`).expect(200);

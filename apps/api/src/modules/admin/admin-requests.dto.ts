@@ -33,7 +33,9 @@ export class ListRequestsQueryDto {
 }
 
 export class ChangeStatusDto {
-  @ApiProperty({ description: 'Estado que a pessoa viu na tela, para evitar sobrescrever outra mudança' })
+  @ApiProperty({
+    description: 'Estado que a pessoa viu na tela, para evitar sobrescrever outra mudança',
+  })
   @IsIn(Object.values(QUOTE_STATUS))
   from!: QuoteStatus;
 

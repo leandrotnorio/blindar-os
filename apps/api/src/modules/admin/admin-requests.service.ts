@@ -207,7 +207,13 @@ export class AdminRequestsService {
         },
         statusHistory: {
           orderBy: { createdAt: 'desc' },
-          select: { fromStatus: true, toStatus: true, note: true, changedById: true, createdAt: true },
+          select: {
+            fromStatus: true,
+            toStatus: true,
+            note: true,
+            changedById: true,
+            createdAt: true,
+          },
         },
       },
     });
@@ -299,7 +305,12 @@ export class AdminRequestsService {
     };
   }
 
-  async changeStatus(user: AuthenticatedUser, id: string, dto: ChangeStatusDto, client: ClientInfo) {
+  async changeStatus(
+    user: AuthenticatedUser,
+    id: string,
+    dto: ChangeStatusDto,
+    client: ClientInfo,
+  ) {
     if (!nextRequestStatuses(dto.from).includes(dto.to)) {
       throw new BadRequestException('Essa mudança de estado não é permitida nesta fase.');
     }
@@ -370,7 +381,12 @@ export class AdminRequestsService {
   }
 
   /** Download de anexo de uma solicitação, com registro de quem baixou. */
-  async attachment(user: AuthenticatedUser, quoteId: string, attachmentId: string, client: ClientInfo) {
+  async attachment(
+    user: AuthenticatedUser,
+    quoteId: string,
+    attachmentId: string,
+    client: ClientInfo,
+  ) {
     const file = await this.prisma.attachment.findFirst({
       where: { id: attachmentId, quoteRequest: { quote: { id: quoteId } } },
       select: { id: true, storageKey: true, originalName: true, mimeType: true },

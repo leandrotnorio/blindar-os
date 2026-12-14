@@ -1,9 +1,4 @@
-import {
-  INTERNAL_ROLES,
-  PORTAL_PERMISSIONS,
-  type Permission,
-  type Role,
-} from '@blindar/contracts';
+import { INTERNAL_ROLES, PORTAL_PERMISSIONS, type Permission, type Role } from '@blindar/contracts';
 
 /**
  * Cada conta pertence a uma única área: painel da equipe ou portal do cliente.

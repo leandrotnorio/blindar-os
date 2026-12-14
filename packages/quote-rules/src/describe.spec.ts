@@ -21,7 +21,9 @@ describe('descrição do pedido para a equipe', () => {
   });
 
   it('mostra a data específica no formato brasileiro', () => {
-    expect(describePlanning({ timeline: 'data', desiredDate: '2027-03-15', budgetRange: '2-5k' })).toEqual([
+    expect(
+      describePlanning({ timeline: 'data', desiredDate: '2027-03-15', budgetRange: '2-5k' }),
+    ).toEqual([
       { label: 'Prazo desejado', value: '15/03/2027' },
       { label: 'Investimento previsto', value: 'De R$ 2 mil a R$ 5 mil' },
     ]);

@@ -77,7 +77,14 @@ export const TIMELINES = [
 ] as const;
 
 /** Faixa de investimento prevista pelo cliente (orientativa, não vira preço). */
-export const BUDGET_VALUES = ['ate-2k', '2-5k', '5-10k', '10-30k', '30k-mais', 'nao-informar'] as const;
+export const BUDGET_VALUES = [
+  'ate-2k',
+  '2-5k',
+  '5-10k',
+  '10-30k',
+  '30k-mais',
+  'nao-informar',
+] as const;
 export const BUDGET_RANGES = [
   opt('ate-2k', 'Até R$ 2 mil'),
   opt('2-5k', 'De R$ 2 mil a R$ 5 mil'),
@@ -98,7 +105,10 @@ export const VISIT_DAYS = [
 ] as const;
 
 export const VISIT_PERIOD_VALUES = ['manha', 'tarde'] as const;
-export const VISIT_PERIODS = [opt('manha', 'Manhã (8h às 12h)'), opt('tarde', 'Tarde (13h às 18h)')] as const;
+export const VISIT_PERIODS = [
+  opt('manha', 'Manhã (8h às 12h)'),
+  opt('tarde', 'Tarde (13h às 18h)'),
+] as const;
 
 export const CONTACT_VALUES = ['whatsapp', 'telefone', 'email'] as const;
 export const CONTACT_PREFERENCES = [
@@ -117,12 +127,8 @@ const planningSchema = z.object({
 });
 
 const visitSchema = z.object({
-  days: z
-    .array(z.enum(VISIT_DAY_VALUES))
-    .min(1, 'Escolha pelo menos um dia.'),
-  periods: z
-    .array(z.enum(VISIT_PERIOD_VALUES))
-    .min(1, 'Escolha pelo menos um período.'),
+  days: z.array(z.enum(VISIT_DAY_VALUES)).min(1, 'Escolha pelo menos um dia.'),
+  periods: z.array(z.enum(VISIT_PERIOD_VALUES)).min(1, 'Escolha pelo menos um período.'),
   contactPreference: z.enum(CONTACT_VALUES, {
     errorMap: () => ({ message: 'Escolha como prefere ser contatado.' }),
   }),
@@ -165,9 +171,17 @@ export function buildQuoteRequestSchema(category: CategoryDef) {
     if (data.planning.timeline === 'data') {
       const date = data.planning.desiredDate;
       if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        ctx.addIssue({ code: 'custom', path: ['planning', 'desiredDate'], message: 'Informe a data.' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['planning', 'desiredDate'],
+          message: 'Informe a data.',
+        });
       } else if (date < todayInBrazil()) {
-        ctx.addIssue({ code: 'custom', path: ['planning', 'desiredDate'], message: 'Use uma data a partir de hoje.' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['planning', 'desiredDate'],
+          message: 'Use uma data a partir de hoje.',
+        });
       }
     }
 

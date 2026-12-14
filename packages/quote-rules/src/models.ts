@@ -13,11 +13,13 @@ export interface ModelInfo {
 const MODEL_INFO: Record<string, ModelInfo> = {
   // Vidros e espelhos
   'vidros-espelhos:temperado': {
-    description: 'Vidro tratado termicamente, bem mais resistente que o comum. Se quebrar, vira pequenos fragmentos.',
+    description:
+      'Vidro tratado termicamente, bem mais resistente que o comum. Se quebrar, vira pequenos fragmentos.',
     indicatedFor: 'Portas, box, tampos e peças sujeitas a impacto.',
   },
   'vidros-espelhos:laminado': {
-    description: 'Duas lâminas unidas por uma película. Se trincar, os pedaços ficam presos à película.',
+    description:
+      'Duas lâminas unidas por uma película. Se trincar, os pedaços ficam presos à película.',
     indicatedFor: 'Coberturas, vitrines e locais onde a peça não pode se desfazer.',
   },
   'vidros-espelhos:temperado-laminado': {
@@ -29,11 +31,13 @@ const MODEL_INFO: Record<string, ModelInfo> = {
     indicatedFor: 'Quadros, tampos protegidos e peças sem risco de impacto.',
   },
   'vidros-espelhos:extra-clear': {
-    description: 'Vidro com menos ferro na composição: bem mais transparente, sem o tom esverdeado.',
+    description:
+      'Vidro com menos ferro na composição: bem mais transparente, sem o tom esverdeado.',
     indicatedFor: 'Vitrines, móveis e projetos em que a cor do vidro aparece.',
   },
   'vidros-espelhos:reflecta': {
-    description: 'Vidro com camada refletiva que espelha por fora e reduz a luz e o calor que entram.',
+    description:
+      'Vidro com camada refletiva que espelha por fora e reduz a luz e o calor que entram.',
     indicatedFor: 'Fachadas e janelas com sol forte ou que pedem privacidade.',
   },
   'vidros-espelhos:serigrafado': {
@@ -49,7 +53,8 @@ const MODEL_INFO: Record<string, ModelInfo> = {
     indicatedFor: 'Salas, lavabos e ambientes de destaque.',
   },
   'vidros-espelhos:especial': {
-    description: 'Vidros fora do padrão: curvos, acidatos, coloridos, impressos ou com outros tratamentos.',
+    description:
+      'Vidros fora do padrão: curvos, acidatos, coloridos, impressos ou com outros tratamentos.',
     indicatedFor: 'Projetos específicos. Descreva o que imagina nas observações.',
   },
 
@@ -75,7 +80,8 @@ const MODEL_INFO: Record<string, ModelInfo> = {
     indicatedFor: 'Banho com efeito sauna e visual mais limpo.',
   },
   'box-banheiro:especial': {
-    description: 'Formatos sob medida: curvo, com recortes, articulado ou com ferragens diferenciadas.',
+    description:
+      'Formatos sob medida: curvo, com recortes, articulado ou com ferragens diferenciadas.',
     indicatedFor: 'Banheiros com formato ou necessidade fora do comum.',
   },
 
@@ -97,7 +103,8 @@ const MODEL_INFO: Record<string, ModelInfo> = {
     indicatedFor: 'Entradas amplas e projetos de alto padrão.',
   },
   'portas-divisorias:ferragens-especiais': {
-    description: 'Porta com ferragens diferenciadas: puxadores longos, fechaduras digitais, molas ou acabamentos especiais.',
+    description:
+      'Porta com ferragens diferenciadas: puxadores longos, fechaduras digitais, molas ou acabamentos especiais.',
     indicatedFor: 'Projetos que pedem funcionamento ou visual específico.',
   },
 
@@ -121,7 +128,8 @@ const MODEL_INFO: Record<string, ModelInfo> = {
     indicatedFor: 'Sacadas e varandas de casas e apartamentos.',
   },
   'guarda-corpos:escada': {
-    description: 'Vidro acompanhando a inclinação da escada, com fixação lateral, no piso ou em colunas.',
+    description:
+      'Vidro acompanhando a inclinação da escada, com fixação lateral, no piso ou em colunas.',
     indicatedFor: 'Escadas internas e externas.',
   },
   'guarda-corpos:mezanino': {
@@ -151,7 +159,8 @@ const MODEL_INFO: Record<string, ModelInfo> = {
     indicatedFor: 'Prédios comerciais e edifícios de vários andares.',
   },
   'fachadas:paineis': {
-    description: 'Painéis de vidro como elemento arquitetônico: brises, revestimentos e composições.',
+    description:
+      'Painéis de vidro como elemento arquitetônico: brises, revestimentos e composições.',
     indicatedFor: 'Projetos de arquitetura com fachada diferenciada.',
   },
 
@@ -187,7 +196,8 @@ const MODEL_INFO: Record<string, ModelInfo> = {
     indicatedFor: 'Quintais cobertos, corredores e terraços.',
   },
   'envidracamento:especial': {
-    description: 'Sistemas sob medida: vãos curvos, grandes alturas ou combinação de abertura e fixos.',
+    description:
+      'Sistemas sob medida: vãos curvos, grandes alturas ou combinação de abertura e fixos.',
     indicatedFor: 'Projetos com vão fora do padrão.',
   },
 };

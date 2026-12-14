@@ -24,12 +24,47 @@ const CEIL = 12;
 
 // ── Peças básicas ────────────────────────────────────────────────────────────
 
-function Pane({ x, y, w, h, tone = 0.1, dashed = false }: { x: number; y: number; w: number; h: number; tone?: number; dashed?: boolean }) {
+function Pane({
+  x,
+  y,
+  w,
+  h,
+  tone = 0.1,
+  dashed = false,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  tone?: number;
+  dashed?: boolean;
+}) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} {...glass(tone)} stroke={LINE} strokeWidth={1.5} strokeDasharray={dashed ? '4 3' : undefined} />
-      <path d={`M${x + w * 0.18} ${y + h * 0.32} L${x + w * 0.42} ${y + h * 0.1}`} stroke="#fff" strokeOpacity={0.9} strokeWidth={2} strokeLinecap="round" />
-      <path d={`M${x + w * 0.18} ${y + h * 0.46} L${x + w * 0.56} ${y + h * 0.12}`} stroke="#fff" strokeOpacity={0.6} strokeWidth={1.2} strokeLinecap="round" />
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        {...glass(tone)}
+        stroke={LINE}
+        strokeWidth={1.5}
+        strokeDasharray={dashed ? '4 3' : undefined}
+      />
+      <path
+        d={`M${x + w * 0.18} ${y + h * 0.32} L${x + w * 0.42} ${y + h * 0.1}`}
+        stroke="#fff"
+        strokeOpacity={0.9}
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+      <path
+        d={`M${x + w * 0.18} ${y + h * 0.46} L${x + w * 0.56} ${y + h * 0.12}`}
+        stroke="#fff"
+        strokeOpacity={0.6}
+        strokeWidth={1.2}
+        strokeLinecap="round"
+      />
     </g>
   );
 }
@@ -39,7 +74,17 @@ function Floor() {
 }
 
 function Ceiling() {
-  return <line x1={8} x2={152} y1={CEIL} y2={CEIL} stroke={SOFT} strokeWidth={1.5} strokeDasharray="5 4" />;
+  return (
+    <line
+      x1={8}
+      x2={152}
+      y1={CEIL}
+      y2={CEIL}
+      stroke={SOFT}
+      strokeWidth={1.5}
+      strokeDasharray="5 4"
+    />
+  );
 }
 
 function Wall({ x }: { x: number }) {
@@ -60,13 +105,33 @@ function Handle({ x, y, h = 16 }: { x: number; y: number; h?: number }) {
   return <rect x={x} y={y} width={3} height={h} rx={1.5} fill={METAL} />;
 }
 
-function Swing({ cx, cy, r, from, to }: { cx: number; cy: number; r: number; from: number; to: number }) {
+function Swing({
+  cx,
+  cy,
+  r,
+  from,
+  to,
+}: {
+  cx: number;
+  cy: number;
+  r: number;
+  from: number;
+  to: number;
+}) {
   const a = (deg: number) => (deg * Math.PI) / 180;
   const x1 = cx + r * Math.cos(a(from));
   const y1 = cy + r * Math.sin(a(from));
   const x2 = cx + r * Math.cos(a(to));
   const y2 = cy + r * Math.sin(a(to));
-  return <path d={`M${x1} ${y1} A${r} ${r} 0 0 ${to > from ? 1 : 0} ${x2} ${y2}`} stroke={METAL} strokeWidth={1.5} strokeDasharray="3 3" fill="none" />;
+  return (
+    <path
+      d={`M${x1} ${y1} A${r} ${r} 0 0 ${to > from ? 1 : 0} ${x2} ${y2}`}
+      stroke={METAL}
+      strokeWidth={1.5}
+      strokeDasharray="3 3"
+      fill="none"
+    />
+  );
 }
 
 function Rail({ x, w, y }: { x: number; w: number; y: number }) {
@@ -82,19 +147,66 @@ function Sample({ tone = 0.12, children }: { tone?: number; children?: ReactNode
   return (
     <g>
       <path d="M40 24 L118 14 L118 98 L40 108 Z" {...glass(tone)} stroke={LINE} strokeWidth={1.5} />
-      <path d="M118 14 L124 18 L124 102 L118 98" {...glass(tone + 0.15)} stroke={LINE} strokeWidth={1.2} />
-      <path d="M52 44 L78 22 M52 58 L92 24" stroke="#fff" strokeOpacity={0.9} strokeWidth={2} strokeLinecap="round" />
+      <path
+        d="M118 14 L124 18 L124 102 L118 98"
+        {...glass(tone + 0.15)}
+        stroke={LINE}
+        strokeWidth={1.2}
+      />
+      <path
+        d="M52 44 L78 22 M52 58 L92 24"
+        stroke="#fff"
+        strokeOpacity={0.9}
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
       {children}
     </g>
   );
 }
 
-function Mirror({ x, y, w, h, bevel = false }: { x: number; y: number; w: number; h: number; bevel?: boolean }) {
+function Mirror({
+  x,
+  y,
+  w,
+  h,
+  bevel = false,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  bevel?: boolean;
+}) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} fill={SOFT} fillOpacity={0.55} stroke={LINE} strokeWidth={1.5} />
-      {bevel ? <rect x={x + 5} y={y + 5} width={w - 10} height={h - 10} fill="none" stroke="#fff" strokeWidth={1.5} /> : null}
-      <path d={`M${x + w * 0.15} ${y + h * 0.4} L${x + w * 0.5} ${y + h * 0.1} M${x + w * 0.15} ${y + h * 0.58} L${x + w * 0.68} ${y + h * 0.12}`} stroke="#fff" strokeWidth={2} strokeLinecap="round" />
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        fill={SOFT}
+        fillOpacity={0.55}
+        stroke={LINE}
+        strokeWidth={1.5}
+      />
+      {bevel ? (
+        <rect
+          x={x + 5}
+          y={y + 5}
+          width={w - 10}
+          height={h - 10}
+          fill="none"
+          stroke="#fff"
+          strokeWidth={1.5}
+        />
+      ) : null}
+      <path
+        d={`M${x + w * 0.15} ${y + h * 0.4} L${x + w * 0.5} ${y + h * 0.1} M${x + w * 0.15} ${y + h * 0.58} L${x + w * 0.68} ${y + h * 0.12}`}
+        stroke="#fff"
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
     </g>
   );
 }
@@ -116,22 +228,38 @@ const DRAWINGS: Record<string, () => ReactNode> = {
   'vidros-espelhos:temperado': () => (
     <Sample>
       <circle cx={104} cy={88} r={6} fill="none" stroke={METAL} strokeWidth={1.5} />
-      <text x={104} y={91} textAnchor="middle" fontSize={7} fill={METAL} fontWeight={700}>T</text>
+      <text x={104} y={91} textAnchor="middle" fontSize={7} fill={METAL} fontWeight={700}>
+        T
+      </text>
     </Sample>
   ),
   'vidros-espelhos:laminado': () => (
     <g>
       <Sample tone={0.1} />
-      <path d="M46 26 L124 16 L124 100 L46 110 Z" fill="none" stroke={METAL} strokeWidth={1.5} strokeDasharray="3 3" />
+      <path
+        d="M46 26 L124 16 L124 100 L46 110 Z"
+        fill="none"
+        stroke={METAL}
+        strokeWidth={1.5}
+        strokeDasharray="3 3"
+      />
     </g>
   ),
   'vidros-espelhos:temperado-laminado': () => (
     <g>
       <Sample tone={0.14}>
         <circle cx={104} cy={88} r={6} fill="none" stroke={METAL} strokeWidth={1.5} />
-        <text x={104} y={91} textAnchor="middle" fontSize={7} fill={METAL} fontWeight={700}>T</text>
+        <text x={104} y={91} textAnchor="middle" fontSize={7} fill={METAL} fontWeight={700}>
+          T
+        </text>
       </Sample>
-      <path d="M46 26 L124 16 L124 100 L46 110 Z" fill="none" stroke={METAL} strokeWidth={1.5} strokeDasharray="3 3" />
+      <path
+        d="M46 26 L124 16 L124 100 L46 110 Z"
+        fill="none"
+        stroke={METAL}
+        strokeWidth={1.5}
+        strokeDasharray="3 3"
+      />
     </g>
   ),
   'vidros-espelhos:comum': () => <Sample tone={0.16} />,
@@ -149,7 +277,14 @@ const DRAWINGS: Record<string, () => ReactNode> = {
     <Sample tone={0.1}>
       {[0, 1, 2, 3, 4, 5].map((row) =>
         [0, 1, 2, 3, 4].map((col) => (
-          <circle key={`${row}-${col}`} cx={52 + col * 14} cy={46 + row * 11 - col * 1.6} r={2.2} fill={LINE} fillOpacity={0.55} />
+          <circle
+            key={`${row}-${col}`}
+            cx={52 + col * 14}
+            cy={46 + row * 11 - col * 1.6}
+            r={2.2}
+            fill={LINE}
+            fillOpacity={0.55}
+          />
         )),
       )}
     </Sample>
@@ -158,7 +293,12 @@ const DRAWINGS: Record<string, () => ReactNode> = {
   'vidros-espelhos:espelho-bisotado': () => <Mirror x={40} y={18} w={80} h={90} bevel />,
   'vidros-espelhos:especial': () => (
     <g>
-      <path d="M40 30 Q80 6 120 30 L120 100 Q80 120 40 100 Z" {...glass(0.14)} stroke={LINE} strokeWidth={1.5} />
+      <path
+        d="M40 30 Q80 6 120 30 L120 100 Q80 120 40 100 Z"
+        {...glass(0.14)}
+        stroke={LINE}
+        strokeWidth={1.5}
+      />
       <path d="M54 50 L80 26" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
       <path d="M100 52 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 Z" fill={METAL} />
     </g>
@@ -204,7 +344,12 @@ const DRAWINGS: Record<string, () => ReactNode> = {
     <g>
       <Floor />
       <path d="M30 104 L30 22 L80 34 L80 112 Z" {...glass(0.1)} stroke={LINE} strokeWidth={1.5} />
-      <path d="M80 34 L132 22 L132 104 L80 112 Z" {...glass(0.16)} stroke={LINE} strokeWidth={1.5} />
+      <path
+        d="M80 34 L132 22 L132 104 L80 112 Z"
+        {...glass(0.16)}
+        stroke={LINE}
+        strokeWidth={1.5}
+      />
       <path d="M40 50 L60 32 M92 52 L116 32" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
       <Handle x={76} y={62} />
       <Handle x={83} y={62} />
@@ -224,7 +369,12 @@ const DRAWINGS: Record<string, () => ReactNode> = {
   'box-banheiro:especial': () => (
     <g>
       <Floor />
-      <path d="M24 110 L24 28 Q80 4 136 28 L136 110" {...glass(0.12)} stroke={LINE} strokeWidth={1.5} />
+      <path
+        d="M24 110 L24 28 Q80 4 136 28 L136 110"
+        {...glass(0.12)}
+        stroke={LINE}
+        strokeWidth={1.5}
+      />
       <path d="M40 54 L64 28" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
       <Handle x={78} y={58} />
     </g>
@@ -334,8 +484,17 @@ const DRAWINGS: Record<string, () => ReactNode> = {
   ),
   'guarda-corpos:escada': () => (
     <g>
-      <path d="M10 112 L10 100 L36 100 L36 88 L62 88 L62 76 L88 76 L88 64 L114 64 L114 52 L150 52 L150 112 Z" fill={SOFT} fillOpacity={0.5} />
-      <path d="M14 100 L14 64 L146 18 L146 52 L114 52 L114 64 L88 64 L88 76 L62 76 L62 88 L36 88 L36 100 Z" {...glass(0.12)} stroke={LINE} strokeWidth={1.5} />
+      <path
+        d="M10 112 L10 100 L36 100 L36 88 L62 88 L62 76 L88 76 L88 64 L114 64 L114 52 L150 52 L150 112 Z"
+        fill={SOFT}
+        fillOpacity={0.5}
+      />
+      <path
+        d="M14 100 L14 64 L146 18 L146 52 L114 52 L114 64 L88 64 L88 76 L62 76 L62 88 L36 88 L36 100 Z"
+        {...glass(0.12)}
+        stroke={LINE}
+        strokeWidth={1.5}
+      />
       <path d="M12 58 L148 11" stroke={METAL} strokeWidth={4} strokeLinecap="round" />
       <path d="M40 70 L70 50" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
     </g>
@@ -355,7 +514,12 @@ const DRAWINGS: Record<string, () => ReactNode> = {
   'guarda-corpos:protecao-arquitetonica': () => (
     <g>
       <rect x={8} y={84} width={144} height={28} {...glass(0.18)} />
-      <path d="M8 92 q12 -5 24 0 t24 0 t24 0 t24 0 t24 0 t24 0" stroke="#fff" strokeWidth={1.5} fill="none" />
+      <path
+        d="M8 92 q12 -5 24 0 t24 0 t24 0 t24 0 t24 0 t24 0"
+        stroke="#fff"
+        strokeWidth={1.5}
+        fill="none"
+      />
       <rect x={8} y={80} width={144} height={4} fill={SOFT} />
       <Pane x={12} y={38} w={66} h={42} />
       <Pane x={82} y={38} w={66} h={42} />
@@ -366,7 +530,9 @@ const DRAWINGS: Record<string, () => ReactNode> = {
     <g>
       <rect x={8} y={84} width={144} height={10} fill={SOFT} />
       <Pane x={20} y={40} w={120} h={44} dashed />
-      <text x={80} y={68} textAnchor="middle" fontSize={22} fill={METAL} fontWeight={700}>?</text>
+      <text x={80} y={68} textAnchor="middle" fontSize={22} fill={METAL} fontWeight={700}>
+        ?
+      </text>
     </g>
   ),
 
@@ -397,7 +563,14 @@ const DRAWINGS: Record<string, () => ReactNode> = {
       <Floor />
       {[0, 1, 2, 3].map((row) =>
         [0, 1, 2, 3].map((col) => (
-          <Pane key={`${row}-${col}`} x={36 + col * 22} y={10 + row * 25} w={22} h={25} tone={0.12 + ((row + col) % 2) * 0.08} />
+          <Pane
+            key={`${row}-${col}`}
+            x={36 + col * 22}
+            y={10 + row * 25}
+            w={22}
+            h={25}
+            tone={0.12 + ((row + col) % 2) * 0.08}
+          />
         )),
       )}
       <rect x={34} y={8} width={92} height={104} fill="none" stroke={LINE} strokeWidth={2} />
@@ -408,7 +581,16 @@ const DRAWINGS: Record<string, () => ReactNode> = {
       <Floor />
       <rect x={20} y={10} width={120} height={102} fill={SOFT} fillOpacity={0.3} />
       {[0, 1, 2, 3, 4].map((i) => (
-        <rect key={i} x={30 + i * 22} y={16 + (i % 2) * 10} width={14} height={86} {...glass(0.2 + (i % 2) * 0.12)} stroke={LINE} strokeWidth={1.2} />
+        <rect
+          key={i}
+          x={30 + i * 22}
+          y={16 + (i % 2) * 10}
+          width={14}
+          height={86}
+          {...glass(0.2 + (i % 2) * 0.12)}
+          stroke={LINE}
+          strokeWidth={1.2}
+        />
       ))}
     </g>
   ),
@@ -431,8 +613,28 @@ const DRAWINGS: Record<string, () => ReactNode> = {
   'espelhos:com-iluminacao': () => (
     <g>
       <rect x={10} y={10} width={140} height={102} fill={LINE} fillOpacity={0.08} />
-      <rect x={34} y={18} width={92} height={86} rx={12} fill="none" stroke={METAL} strokeWidth={6} strokeOpacity={0.35} />
-      <rect x={38} y={22} width={84} height={78} rx={10} fill={SOFT} fillOpacity={0.6} stroke={METAL} strokeWidth={2} />
+      <rect
+        x={34}
+        y={18}
+        width={92}
+        height={86}
+        rx={12}
+        fill="none"
+        stroke={METAL}
+        strokeWidth={6}
+        strokeOpacity={0.35}
+      />
+      <rect
+        x={38}
+        y={22}
+        width={84}
+        height={78}
+        rx={10}
+        fill={SOFT}
+        fillOpacity={0.6}
+        stroke={METAL}
+        strokeWidth={2}
+      />
       <path d="M52 56 L78 30 M54 72 L92 32" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
     </g>
   ),
@@ -440,7 +642,9 @@ const DRAWINGS: Record<string, () => ReactNode> = {
     <g>
       <Floor />
       {[0, 1, 2].map((row) =>
-        [0, 1, 2, 3].map((col) => <Mirror key={`${row}-${col}`} x={12 + col * 34} y={12 + row * 33} w={34} h={33} />),
+        [0, 1, 2, 3].map((col) => (
+          <Mirror key={`${row}-${col}`} x={12 + col * 34} y={12 + row * 33} w={34} h={33} />
+        )),
       )}
     </g>
   ),
@@ -465,7 +669,12 @@ const DRAWINGS: Record<string, () => ReactNode> = {
       <Floor />
       <rect x={18} y={74} width={56} height={38} fill={LINE} fillOpacity={0.7} />
       <rect x={26} y={60} width={16} height={14} fill={LINE} fillOpacity={0.5} />
-      <path d="M30 56 q4 -6 0 -12 M38 56 q4 -6 0 -12" stroke={METAL} strokeWidth={1.5} fill="none" />
+      <path
+        d="M30 56 q4 -6 0 -12 M38 56 q4 -6 0 -12"
+        stroke={METAL}
+        strokeWidth={1.5}
+        fill="none"
+      />
       <rect x={8} y={14} width={144} height={4} fill={METAL} />
       <Pane x={80} y={18} w={34} h={94} />
       <Pane x={116} y={18} w={34} h={94} tone={0.16} />
@@ -483,9 +692,23 @@ const DRAWINGS: Record<string, () => ReactNode> = {
   'envidracamento:especial': () => (
     <g>
       <Floor />
-      <path d="M12 112 L12 30 Q80 -4 148 30 L148 112" {...glass(0.12)} stroke={LINE} strokeWidth={1.5} />
+      <path
+        d="M12 112 L12 30 Q80 -4 148 30 L148 112"
+        {...glass(0.12)}
+        stroke={LINE}
+        strokeWidth={1.5}
+      />
       {[40, 64, 96, 120].map((x) => (
-        <line key={x} x1={x} x2={x} y1={x < 80 ? 22 - (x - 40) * 0.2 : 18 + (x - 96) * 0.2} y2={112} stroke={LINE} strokeWidth={1.2} strokeOpacity={0.6} />
+        <line
+          key={x}
+          x1={x}
+          x2={x}
+          y1={x < 80 ? 22 - (x - 40) * 0.2 : 18 + (x - 96) * 0.2}
+          y2={112}
+          stroke={LINE}
+          strokeWidth={1.2}
+          strokeOpacity={0.6}
+        />
       ))}
       <path d="M24 58 L46 34" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
     </g>
