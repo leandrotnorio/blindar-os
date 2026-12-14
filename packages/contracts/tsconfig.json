@@ -1,0 +1,9 @@
+{
+  "extends": "@blindar/config/tsconfig.base.json",
+  "compilerOptions": {
+    "module": "node16",
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}

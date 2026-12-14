@@ -1,0 +1,76 @@
+/** Os 13 estados do fluxo comercial de um orçamento. */
+export const QUOTE_STATUS = {
+  SOLICITACAO_RECEBIDA: 'SOLICITACAO_RECEBIDA',
+  AGUARDANDO_INFORMACOES: 'AGUARDANDO_INFORMACOES',
+  EM_ANALISE_TECNICA: 'EM_ANALISE_TECNICA',
+  AGUARDANDO_MEDICAO: 'AGUARDANDO_MEDICAO',
+  EM_COMPOSICAO_CUSTOS: 'EM_COMPOSICAO_CUSTOS',
+  ORCAMENTO_ELABORADO: 'ORCAMENTO_ELABORADO',
+  ORCAMENTO_ENVIADO: 'ORCAMENTO_ENVIADO',
+  AGUARDANDO_APROVACAO: 'AGUARDANDO_APROVACAO',
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+  EM_EXECUCAO: 'EM_EXECUCAO',
+  CONCLUIDO: 'CONCLUIDO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type QuoteStatus = (typeof QUOTE_STATUS)[keyof typeof QUOTE_STATUS];
+
+/**
+ * O que o cliente vê. Estados internos de trabalho (análise técnica, composição
+ * de custos, orçamento elaborado) aparecem juntos como "Em análise".
+ */
+export const CLIENT_QUOTE_STATUS = {
+  RECEBIDA: 'RECEBIDA',
+  PRECISA_INFORMACOES: 'PRECISA_INFORMACOES',
+  EM_ANALISE: 'EM_ANALISE',
+  MEDICAO: 'MEDICAO',
+  AGUARDANDO_APROVACAO: 'AGUARDANDO_APROVACAO',
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+  EM_EXECUCAO: 'EM_EXECUCAO',
+  CONCLUIDO: 'CONCLUIDO',
+  CANCELADO: 'CANCELADO',
+} as const;
+
+export type ClientQuoteStatus = (typeof CLIENT_QUOTE_STATUS)[keyof typeof CLIENT_QUOTE_STATUS];
+
+export const CLIENT_STATUS_BY_QUOTE_STATUS: Record<QuoteStatus, ClientQuoteStatus> = {
+  SOLICITACAO_RECEBIDA: 'RECEBIDA',
+  AGUARDANDO_INFORMACOES: 'PRECISA_INFORMACOES',
+  EM_ANALISE_TECNICA: 'EM_ANALISE',
+  AGUARDANDO_MEDICAO: 'MEDICAO',
+  EM_COMPOSICAO_CUSTOS: 'EM_ANALISE',
+  ORCAMENTO_ELABORADO: 'EM_ANALISE',
+  ORCAMENTO_ENVIADO: 'AGUARDANDO_APROVACAO',
+  AGUARDANDO_APROVACAO: 'AGUARDANDO_APROVACAO',
+  APROVADO: 'APROVADO',
+  RECUSADO: 'RECUSADO',
+  EM_EXECUCAO: 'EM_EXECUCAO',
+  CONCLUIDO: 'CONCLUIDO',
+  CANCELADO: 'CANCELADO',
+};
+
+export const CLIENT_STATUS_LABEL: Record<ClientQuoteStatus, string> = {
+  RECEBIDA: 'Recebida',
+  PRECISA_INFORMACOES: 'Precisamos de informações',
+  EM_ANALISE: 'Em análise',
+  MEDICAO: 'Medição técnica',
+  AGUARDANDO_APROVACAO: 'Aguardando sua aprovação',
+  APROVADO: 'Aprovado',
+  RECUSADO: 'Recusado',
+  EM_EXECUCAO: 'Em execução',
+  CONCLUIDO: 'Concluído',
+  CANCELADO: 'Cancelado',
+};
+
+/** Linha do tempo mostrada ao cliente, na ordem normal do fluxo. */
+export const CLIENT_STATUS_TIMELINE: readonly ClientQuoteStatus[] = [
+  'RECEBIDA',
+  'EM_ANALISE',
+  'AGUARDANDO_APROVACAO',
+  'APROVADO',
+  'EM_EXECUCAO',
+  'CONCLUIDO',
+];

@@ -1,0 +1,9 @@
+{
+  "name": "@blindar/ui-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cores, tipografia e espaçamentos da identidade visual da Blindar Vidros",
+  "exports": {
+    "./tokens.css": "./tokens.css"
+  }
+}
