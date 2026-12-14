@@ -12,9 +12,11 @@ export interface DetectedType {
 const HEIF_BRANDS = new Set(['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1']);
 
 const startsWith = (buffer: Buffer, bytes: number[], offset = 0) =>
-  buffer.length >= offset + bytes.length && bytes.every((byte, index) => buffer[offset + index] === byte);
+  buffer.length >= offset + bytes.length &&
+  bytes.every((byte, index) => buffer[offset + index] === byte);
 
-const ascii = (buffer: Buffer, start: number, end: number) => buffer.subarray(start, end).toString('latin1');
+const ascii = (buffer: Buffer, start: number, end: number) =>
+  buffer.subarray(start, end).toString('latin1');
 
 export function detectFileType(buffer: Buffer): DetectedType | null {
   if (startsWith(buffer, [0xff, 0xd8, 0xff])) {
@@ -26,7 +28,11 @@ export function detectFileType(buffer: Buffer): DetectedType | null {
   if (buffer.length >= 12 && ascii(buffer, 0, 4) === 'RIFF' && ascii(buffer, 8, 12) === 'WEBP') {
     return { mimeType: 'image/webp', extension: 'webp' };
   }
-  if (buffer.length >= 12 && ascii(buffer, 4, 8) === 'ftyp' && HEIF_BRANDS.has(ascii(buffer, 8, 12))) {
+  if (
+    buffer.length >= 12 &&
+    ascii(buffer, 4, 8) === 'ftyp' &&
+    HEIF_BRANDS.has(ascii(buffer, 8, 12))
+  ) {
     return { mimeType: 'image/heic', extension: 'heic' };
   }
   if (ascii(buffer, 0, 5) === '%PDF-') {

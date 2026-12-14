@@ -71,7 +71,10 @@ describe('Portal do cliente (E2E com banco)', () => {
     await prisma.quoteRequest.deleteMany({ where: customers });
     await prisma.supportRequest.deleteMany({ where: customers });
     const ids = (
-      await prisma.customer.findMany({ where: { email: { endsWith: DOMAIN } }, select: { id: true } })
+      await prisma.customer.findMany({
+        where: { email: { endsWith: DOMAIN } },
+        select: { id: true },
+      })
     ).map((customer) => customer.id);
     await prisma.dataSubjectRequest.deleteMany({ where: { customerId: { in: ids } } });
     await prisma.customer.deleteMany({ where: { email: { endsWith: DOMAIN } } });
@@ -79,7 +82,11 @@ describe('Portal do cliente (E2E com banco)', () => {
   }
 
   async function createClient(email: string, name: string) {
-    const role = await prisma.role.upsert({ where: { code: 'CLIENTE' }, update: {}, create: { code: 'CLIENTE', name: 'Cliente' } });
+    const role = await prisma.role.upsert({
+      where: { code: 'CLIENTE' },
+      update: {},
+      create: { code: 'CLIENTE', name: 'Cliente' },
+    });
     const permission = await prisma.permission.upsert({
       where: { code: PERMISSIONS.PORTAL_ACCESS },
       update: {},
@@ -106,7 +113,11 @@ describe('Portal do cliente (E2E com banco)', () => {
   async function loggedAgent(email: string) {
     const agent = request.agent(app.getHttpServer());
     const csrf = (await agent.get('/api/auth/csrf').expect(200)).body.csrfToken as string;
-    await agent.post('/api/auth/login').set('x-csrf-token', csrf).send({ email, password: PASSWORD }).expect(200);
+    await agent
+      .post('/api/auth/login')
+      .set('x-csrf-token', csrf)
+      .send({ email, password: PASSWORD })
+      .expect(200);
     return { agent, csrf };
   }
 
@@ -160,8 +171,12 @@ describe('Portal do cliente (E2E com banco)', () => {
     expect(created.body.number).toMatch(/^BV-\d{4}-\d{6}$/);
     const quoteId = created.body.id as string;
 
-    const stored = await prisma.quoteRequest.findFirstOrThrow({ where: { quote: { id: quoteId } } });
-    expect(stored.items).toEqual([{ quantity: 1, widthMm: 1200, heightMm: 1900, description: 'Banheiro social' }]);
+    const stored = await prisma.quoteRequest.findFirstOrThrow({
+      where: { quote: { id: quoteId } },
+    });
+    expect(stored.items).toEqual([
+      { quantity: 1, widthMm: 1200, heightMm: 1900, description: 'Banheiro social' },
+    ]);
 
     const list = await ana.agent.get('/api/portal/quotes').expect(200);
     expect(list.body).toHaveLength(1);
@@ -267,7 +282,9 @@ describe('Portal do cliente (E2E com banco)', () => {
       .send({ decision: 'RECUSADO', reason: 'mudei de ideia depois' })
       .expect(409);
 
-    const approval = await prisma.quoteApproval.findFirstOrThrow({ where: { quoteVersion: { quoteId } } });
+    const approval = await prisma.quoteApproval.findFirstOrThrow({
+      where: { quoteVersion: { quoteId } },
+    });
     expect(approval.decision).toBe('APROVADO');
     expect(approval.termsSha256).toMatch(/^[a-f0-9]{64}$/);
     expect(await prisma.project.count({ where: { quoteId } })).toBe(1);

@@ -40,7 +40,10 @@ export function PrivacyActions({ demo }: { demo: boolean }) {
     const response = await send<{ alreadyOpen?: boolean }>('/portal/privacy-requests', { kind });
     setBusy(undefined);
     if (!response.ok) {
-      setMessage({ tone: 'danger', text: response.message ?? 'Não foi possível registrar o pedido.' });
+      setMessage({
+        tone: 'danger',
+        text: response.message ?? 'Não foi possível registrar o pedido.',
+      });
     } else if (response.data?.alreadyOpen) {
       setMessage({ tone: 'info', text: 'Você já tem um pedido deste tipo em andamento.' });
     } else {
@@ -70,10 +73,18 @@ export function PrivacyActions({ demo }: { demo: boolean }) {
               <div className="mt-1 flex flex-col gap-2 rounded-card border border-danger/30 bg-danger-soft p-3 text-danger">
                 <p>{LABELS[kind].confirm}</p>
                 <div className="flex gap-4">
-                  <button type="button" className="font-semibold underline" onClick={() => void request(kind)}>
+                  <button
+                    type="button"
+                    className="font-semibold underline"
+                    onClick={() => void request(kind)}
+                  >
                     Sim, solicitar exclusão
                   </button>
-                  <button type="button" className="underline" onClick={() => setConfirming(undefined)}>
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => setConfirming(undefined)}
+                  >
                     Cancelar
                   </button>
                 </div>

@@ -39,7 +39,12 @@ export class QuoteRequestService {
     private readonly audit: AuditService,
   ) {}
 
-  async create(user: AuthenticatedUser, rawData: unknown, files: IncomingFile[], client: ClientInfo) {
+  async create(
+    user: AuthenticatedUser,
+    rawData: unknown,
+    files: IncomingFile[],
+    client: ClientInfo,
+  ) {
     if (!user.customerId) {
       throw new ForbiddenException('Conta sem cadastro de cliente.');
     }
@@ -52,7 +57,9 @@ export class QuoteRequestService {
     } catch {
       parsed = undefined;
     }
-    const category = getCategory((parsed as { category?: unknown } | undefined)?.category as string);
+    const category = getCategory(
+      (parsed as { category?: unknown } | undefined)?.category as string,
+    );
     if (!category) {
       throw new BadRequestException('Categoria inválida.');
     }
@@ -171,7 +178,8 @@ export class QuoteRequestService {
       try {
         return await create(`${prefix}${String(sequence).padStart(6, '0')}`);
       } catch (error) {
-        const duplicate = error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+        const duplicate =
+          error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
         if (!duplicate || attempt >= MAX_NUMBER_ATTEMPTS) {
           throw error;
         }

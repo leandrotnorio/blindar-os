@@ -213,7 +213,9 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
                         <ImageIcon aria-hidden className="size-4 shrink-0 text-azul" />
                       )}
                       <span className="min-w-0 flex-1 truncate">{file.name}</span>
-                      <span className="shrink-0 text-xs text-ink-muted">{formatSize(file.sizeBytes)}</span>
+                      <span className="shrink-0 text-xs text-ink-muted">
+                        {formatSize(file.sizeBytes)}
+                      </span>
                     </a>
                   </li>
                 ))}

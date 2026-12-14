@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { CLIENT_STATUS_BY_QUOTE_STATUS, type ClientQuoteStatus } from '@blindar/contracts';
 import { Prisma, type QuoteStatus } from '@blindar/db';
@@ -73,7 +79,10 @@ export class PortalQuoteService {
             },
           },
         },
-        statusHistory: { orderBy: { createdAt: 'asc' }, select: { toStatus: true, note: true, createdAt: true } },
+        statusHistory: {
+          orderBy: { createdAt: 'asc' },
+          select: { toStatus: true, note: true, createdAt: true },
+        },
         versions: {
           where: { state: 'EMITIDA' },
           orderBy: { version: 'desc' },
@@ -163,8 +172,10 @@ export class PortalQuoteService {
 
     const pendingQuestion =
       quote.status === 'AGUARDANDO_INFORMACOES'
-        ? [...quote.statusHistory].reverse().find((entry) => entry.toStatus === 'AGUARDANDO_INFORMACOES')?.note ??
-          'Nossa equipe precisa de mais informações. Fale com o atendimento.'
+        ? ([...quote.statusHistory]
+            .reverse()
+            .find((entry) => entry.toStatus === 'AGUARDANDO_INFORMACOES')?.note ??
+          'Nossa equipe precisa de mais informações. Fale com o atendimento.')
         : undefined;
 
     const expired = version?.validUntil ? version.validUntil < new Date() : false;
@@ -188,9 +199,12 @@ export class PortalQuoteService {
       deliveryEstimate: version?.deliveryEstimate ?? undefined,
       warranty: version?.warranty ?? undefined,
       notes: version?.notes ?? undefined,
-      measuresArePreliminary: !version || version.items.some((item) => item.measureSource === 'PRELIMINAR'),
+      measuresArePreliminary:
+        !version || version.items.some((item) => item.measureSource === 'PRELIMINAR'),
       timeline,
-      canDecide: Boolean(version && !version.approval && DECIDABLE.includes(quote.status) && !expired),
+      canDecide: Boolean(
+        version && !version.approval && DECIDABLE.includes(quote.status) && !expired,
+      ),
       decision: version?.approval
         ? {
             kind: version.approval.decision,
@@ -198,7 +212,9 @@ export class PortalQuoteService {
             reason: version.approval.reason ?? undefined,
           }
         : undefined,
-      pdfUrl: version?.pdfAttachmentId ? `/api/portal/attachments/${version.pdfAttachmentId}` : undefined,
+      pdfUrl: version?.pdfAttachmentId
+        ? `/api/portal/attachments/${version.pdfAttachmentId}`
+        : undefined,
       pendingQuestion,
       attachments: request.attachments.map((file) => ({
         id: file.id,
@@ -279,7 +295,8 @@ export class PortalQuoteService {
             fromStatus: quote.status,
             toStatus,
             changedById: user.id,
-            note: dto.decision === 'RECUSADO' ? dto.reason?.trim() : 'Aprovado pelo cliente no portal',
+            note:
+              dto.decision === 'RECUSADO' ? dto.reason?.trim() : 'Aprovado pelo cliente no portal',
           },
         });
         if (dto.decision === 'APROVADO') {
@@ -296,13 +313,20 @@ export class PortalQuoteService {
       });
 
     await this.audit.record({
-      action: result.decision === 'APROVADO' ? 'portal.proposta.aprovada' : 'portal.proposta.recusada',
+      action:
+        result.decision === 'APROVADO' ? 'portal.proposta.aprovada' : 'portal.proposta.recusada',
       actorId: user.id,
       entity: 'Quote',
       entityId: result.quoteId,
       client,
     });
-    await this.mail.sendDecisionRecorded(user.email, user.name, result.number, result.decision, result.quoteId);
+    await this.mail.sendDecisionRecorded(
+      user.email,
+      user.name,
+      result.number,
+      result.decision,
+      result.quoteId,
+    );
     return { status: CLIENT_STATUS_BY_QUOTE_STATUS[result.decision] };
   }
 

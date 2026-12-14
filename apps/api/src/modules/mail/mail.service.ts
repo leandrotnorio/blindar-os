@@ -122,7 +122,13 @@ export class MailService {
     return new URL(`/portal/orcamentos/${quoteId}`, this.env.APP_URL).toString();
   }
 
-  async sendQuoteRequestReceived(to: string, name: string, number: string, title: string, quoteId: string) {
+  async sendQuoteRequestReceived(
+    to: string,
+    name: string,
+    number: string,
+    title: string,
+    quoteId: string,
+  ) {
     const url = this.quoteUrl(quoteId);
     const lines = [
       `Olá, ${name}.`,
@@ -161,7 +167,10 @@ export class MailService {
       to,
       subject: `Proposta ${number} ${approved ? 'aprovada' : 'recusada'} — Blindar Vidros`,
       text: `${lines.join('\n\n')}\n\nVer proposta: ${url}`,
-      html: layout(approved ? 'Proposta aprovada' : 'Proposta recusada', lines, { label: 'Ver no portal', url }),
+      html: layout(approved ? 'Proposta aprovada' : 'Proposta recusada', lines, {
+        label: 'Ver no portal',
+        url,
+      }),
     });
   }
 
