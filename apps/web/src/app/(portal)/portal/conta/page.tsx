@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Download, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
 import { Card, PageHeader } from '@/components/ui/card';
 import { DataSourceNotice } from '@/features/portal/demo-banner';
+import { LogoutButton } from '@/features/auth/logout-button';
 import { ProfileFormCard } from '@/features/portal/forms';
 import { loadProfile } from '@/features/portal/portal-data';
 
@@ -35,6 +36,19 @@ export default async function AccountPage() {
             <AccountLink href="/recuperar-senha" icon={<KeyRound aria-hidden className="size-4" />}>
               Alterar minha senha
             </AccountLink>
+            <li>
+              <LogoutButton
+                className="min-h-11 text-azul hover:underline"
+                label="Sair deste dispositivo"
+              />
+            </li>
+            <li>
+              <LogoutButton
+                everywhere
+                className="min-h-11 text-azul hover:underline"
+                label="Sair de todos os dispositivos"
+              />
+            </li>
           </ul>
         </Card>
 

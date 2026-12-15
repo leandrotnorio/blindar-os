@@ -4,6 +4,7 @@ const valido = {
   WEB_ORIGIN: 'http://localhost:3000',
   DATABASE_URL: 'postgresql://usuario:segredo@localhost:5432/blindar_os',
   REDIS_URL: 'redis://localhost:6379',
+  JWT_ACCESS_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres',
 };
 
 describe('loadEnv', () => {
@@ -12,6 +13,22 @@ describe('loadEnv', () => {
     expect(env.API_PORT).toBe(4000);
     expect(env.NODE_ENV).toBe('development');
     expect(env.TRUST_PROXY_HOPS).toBe(0);
+    expect(env.COOKIE_SECURE).toBe(false);
+  });
+
+  it('liga cookies seguros por padrão em produção', () => {
+    const env = loadEnv({
+      ...valido,
+      NODE_ENV: 'production',
+      APP_URL: 'https://app.exemplo.com',
+      SMTP_HOST: 'smtp.exemplo.com',
+    });
+    expect(env.COOKIE_SECURE).toBe(true);
+  });
+
+  it('exige SMTP e https em produção', () => {
+    expect(() => loadEnv({ ...valido, NODE_ENV: 'production' })).toThrow(/SMTP_HOST/);
+    expect(() => loadEnv({ ...valido, NODE_ENV: 'production' })).toThrow(/APP_URL/);
   });
 
   it('falha quando uma variável obrigatória está ausente', () => {
@@ -20,13 +37,17 @@ describe('loadEnv', () => {
     expect(() => loadEnv(semBanco)).toThrow(/DATABASE_URL/);
   });
 
+  it('recusa segredos fracos', () => {
+    expect(() => loadEnv({ ...valido, JWT_ACCESS_SECRET: 'curto' })).toThrow(/JWT_ACCESS_SECRET/);
+  });
+
   it('não expõe o valor de um segredo na mensagem de erro', () => {
-    const comPortaInvalida = { ...valido, API_PORT: 'senha-super-secreta' };
-    expect(() => loadEnv(comPortaInvalida)).toThrow(/API_PORT/);
+    const comSegredoInvalido = { ...valido, JWT_ACCESS_SECRET: 'senha-secreta' };
+    expect(() => loadEnv(comSegredoInvalido)).toThrow(/JWT_ACCESS_SECRET/);
     try {
-      loadEnv(comPortaInvalida);
+      loadEnv(comSegredoInvalido);
     } catch (erro) {
-      expect(String(erro)).not.toContain('senha-super-secreta');
+      expect(String(erro)).not.toContain('senha-secreta');
     }
   });
 });

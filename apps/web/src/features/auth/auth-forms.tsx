@@ -4,58 +4,11 @@ import Link from 'next/link';
 import { Field, fieldClass } from '@/components/ui/field';
 import { SimpleForm } from '@/features/portal/simple-form';
 import {
-  loginSchema,
   recoverSchema,
   signupSchema,
-  type LoginForm,
   type RecoverForm,
   type SignupForm,
 } from '@/features/portal/schemas';
-
-export function LoginFormCard({ demo }: { demo: boolean }) {
-  return (
-    <SimpleForm<LoginForm>
-      schema={loginSchema}
-      defaultValues={{ email: '', password: '' }}
-      endpoint="/auth/login"
-      submitLabel="Entrar"
-      successMessage="Login realizado."
-      redirectTo="/portal"
-      demo={demo}
-    >
-      {({ register }, error) => (
-        <>
-          <Field label="E-mail" htmlFor="email" error={error('email')} required>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              {...register('email')}
-              aria-invalid={error('email') ? true : undefined}
-              className={fieldClass}
-            />
-          </Field>
-          <Field label="Senha" htmlFor="password" error={error('password')} required>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              {...register('password')}
-              aria-invalid={error('password') ? true : undefined}
-              className={fieldClass}
-            />
-          </Field>
-          <Link
-            href="/recuperar-senha"
-            className="-mt-2 w-fit text-sm text-azul underline-offset-4 hover:underline"
-          >
-            Esqueci minha senha
-          </Link>
-        </>
-      )}
-    </SimpleForm>
-  );
-}
 
 export function SignupFormCard({ demo }: { demo: boolean }) {
   return (
@@ -63,6 +16,13 @@ export function SignupFormCard({ demo }: { demo: boolean }) {
       schema={signupSchema}
       defaultValues={{ name: '', email: '', phone: '', password: '', confirmPassword: '' }}
       endpoint="/auth/register"
+      toPayload={({ name, email, phone, password, acceptPrivacy }) => ({
+        name,
+        email,
+        phone,
+        password,
+        acceptPrivacy,
+      })}
       submitLabel="Criar conta"
       successMessage="Conta criada. Enviamos um link de confirmação para o seu e-mail."
       demo={demo}

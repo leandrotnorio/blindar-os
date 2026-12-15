@@ -27,6 +27,7 @@ export function SimpleForm<T extends FieldValues>({
   successMessage,
   demo,
   redirectTo,
+  toPayload,
   children,
 }: {
   schema: z.ZodType<T, z.ZodTypeDef, T>;
@@ -38,6 +39,8 @@ export function SimpleForm<T extends FieldValues>({
   demo: boolean;
   /** Para onde ir após sucesso (também usado no modo de demonstração). */
   redirectTo?: string;
+  /** Monta o corpo enviado à API (ex.: sem o campo de confirmação de senha). */
+  toPayload?: (values: T) => Record<string, unknown>;
   children: (form: UseFormReturn<T>, error: (name: Path<T>) => string | undefined) => ReactNode;
 }) {
   const form = useForm<T>({ resolver: zodResolver(schema), defaultValues, mode: 'onTouched' });
@@ -60,7 +63,7 @@ export function SimpleForm<T extends FieldValues>({
       });
       return;
     }
-    const response = await send(endpoint, values, method);
+    const response = await send(endpoint, toPayload ? toPayload(values) : values, method);
     if (response.ok && redirectTo) {
       window.location.assign(redirectTo);
       return;

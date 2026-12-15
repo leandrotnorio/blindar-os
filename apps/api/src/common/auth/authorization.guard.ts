@@ -7,13 +7,14 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Permission } from '@blindar/contracts';
-import { IS_PUBLIC_KEY, PERMISSIONS_KEY } from './auth.decorators';
+import { AUTHENTICATED_KEY, IS_PUBLIC_KEY, PERMISSIONS_KEY } from './auth.decorators';
 import type { RequestWithUser } from './authenticated-user';
 
 /**
  * Guard global de autorização. Regra: tudo é negado por padrão.
  *
  * - Rota com @Public() → liberada.
+ * - Rota com @Authenticated() → qualquer usuário autenticado (401 se não houver).
  * - Rota sem @Public() e sem @RequirePermissions() → 403. Esquecer a política
  *   de acesso nunca deixa uma rota aberta.
  * - Rota com @RequirePermissions() → exige usuário autenticado (401) com todas
@@ -31,6 +32,19 @@ export class AuthorizationGuard implements CanActivate {
       return true;
     }
 
+    const { user } = context.switchToHttp().getRequest<RequestWithUser>();
+
+    const anyAuthenticated = this.reflector.getAllAndOverride<boolean | undefined>(
+      AUTHENTICATED_KEY,
+      targets,
+    );
+    if (anyAuthenticated === true) {
+      if (!user) {
+        throw new UnauthorizedException();
+      }
+      return true;
+    }
+
     const required = this.reflector.getAllAndOverride<Permission[] | undefined>(
       PERMISSIONS_KEY,
       targets,
@@ -39,7 +53,6 @@ export class AuthorizationGuard implements CanActivate {
       throw new ForbiddenException('Rota sem política de acesso definida.');
     }
 
-    const { user } = context.switchToHttp().getRequest<RequestWithUser>();
     if (!user) {
       throw new UnauthorizedException();
     }

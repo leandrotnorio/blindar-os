@@ -24,6 +24,8 @@ function contextWith(
 
 const orcamentista: AuthenticatedUser = {
   id: 'u-1',
+  name: 'Orçamentista de teste',
+  email: 'orcamentista@exemplo.com',
   roles: [ROLES.ORCAMENTISTA],
   permissions: [PERMISSIONS.QUOTE_READ, PERMISSIONS.QUOTE_COST_READ],
 };

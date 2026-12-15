@@ -1,5 +1,6 @@
 import 'server-only';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { DEMO_PROFILE, DEMO_PROJECTS, DEMO_QUOTES } from './demo-data';
 import type {
   Loaded,
@@ -20,19 +21,26 @@ export const isPortalDemo =
 const apiBase = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
 async function apiGet<T>(path: string): Promise<T | null> {
+  let unauthorized = false;
   try {
     const cookieHeader = (await cookies()).toString();
     const response = await fetch(`${apiBase}/api${path}`, {
       headers: cookieHeader ? { cookie: cookieHeader } : {},
       cache: 'no-store',
     });
-    if (!response.ok) {
-      return null;
+    if (response.status === 401) {
+      unauthorized = true;
+    } else if (response.ok) {
+      return (await response.json()) as T;
     }
-    return (await response.json()) as T;
   } catch {
     return null;
   }
+  if (unauthorized) {
+    // Sessão expirada ou encerrada em outro lugar
+    redirect('/entrar');
+  }
+  return null;
 }
 
 function toSummary(quote: PortalQuoteDetail): PortalQuoteSummary {

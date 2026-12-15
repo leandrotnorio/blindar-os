@@ -2,7 +2,7 @@
 
 Sistema de gestão, orçamentos e relacionamento com clientes da **Blindar Vidros**.
 
-Estado atual: **Etapa 1 — Arquitetura e estrutura do projeto.**
+Estado atual: **Etapa 2 — Banco de dados e autenticação.**
 A arquitetura completa está no documento "BLINDAR OS — Arquitetura e plano de implementação"
 e as decisões registradas ficam em [`docs/adr`](docs/adr).
 
@@ -32,19 +32,43 @@ docs/         decisões de arquitetura (ADRs)
 
 ```bash
 corepack enable
-pnpm install              # gera o pnpm-lock.yaml: faça commit dele
+pnpm install
 cp .env.example .env
-pnpm infra:up             # PostgreSQL, Redis e MinIO locais
-pnpm --filter @blindar/db generate
-pnpm format               # padroniza a formatação antes do primeiro commit
-pnpm dev                  # web em :3000, API em :4000, worker
+```
+
+No `.env`, gere o segredo `JWT_ACCESS_SECRET` (o comando está comentado no próprio arquivo) e
+preencha `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD` com o
+primeiro administrador. Depois:
+
+```bash
+pnpm infra:up                                           # PostgreSQL, Redis e Mailpit
+pnpm --filter @blindar/db exec prisma migrate dev   # cria as tabelas
+pnpm --filter @blindar/db seed                          # perfis, permissões e o admin
+pnpm dev                                                # web em :3000, API em :4000, worker
 ```
 
 Depois de subir:
 
-- Site: http://localhost:3000
-- Saúde da API (pelo proxy do site): http://localhost:3000/api/health
+- Site: http://localhost:3000 (entre com o admin do `.env`; depois da senha chega um
+  código por e-mail, que localmente aparece no Mailpit)
+- E-mails enviados (códigos de acesso, confirmação de conta, recuperação de senha): http://localhost:8025
+- Saúde da API: http://localhost:3000/api/health
 - Documentação da API (somente fora de produção): http://localhost:4000/api/docs
+
+As proteções extras do banco (versões emitidas imutáveis, auditoria só com inserção)
+estão em `packages/db/prisma/sql/protecoes.sql`, com as instruções no topo do arquivo.
+
+## Autenticação
+
+- Senhas com Argon2id; tokens de confirmação, recuperação e refresh guardados só como hash.
+- Sessão em cookies HttpOnly e SameSite=Strict: acesso de 10 minutos e refresh de 14 dias,
+  trocado a cada uso. Reuso de um refresh já trocado encerra a sessão inteira.
+- CSRF por "double submit" (cookie `csrf_token` + cabeçalho `x-csrf-token`).
+- 5 senhas erradas seguidas bloqueiam a conta por 15 minutos; limites de tentativas por IP.
+- Equipe (ADMIN, COMERCIAL, ORÇAMENTISTA, TÉCNICO) entra sempre com segunda etapa: código de
+  6 números por e-mail, válido por 10 minutos, uso único, no máximo 5 tentativas.
+- Toda rota da API declara `@Public()`, `@Authenticated()` ou `@RequirePermissions(...)`.
+- Login, falhas, bloqueios, MFA, troca de senha e logout ficam na tabela de auditoria.
 
 ## Portal do cliente
 
@@ -54,8 +78,8 @@ aprovação ou recusa, projetos, atendimento, minha conta, entrar, criar conta e
 recuperar senha. Os formulários de cada categoria ficam em `packages/quote-rules`
 e a mesma validação será usada pela API.
 
-Enquanto o login e a API do portal não existem, `PORTAL_DEMO=true` no `.env` mostra
-dados de demonstração, sempre com aviso na tela. Em produção esse modo é ignorado.
+Com `PORTAL_DEMO=true` no `.env`, o portal abre sem login e com dados de demonstração,
+sempre com aviso na tela. Em produção esse modo é ignorado.
 
 ## Comandos
 

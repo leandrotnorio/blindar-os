@@ -1,6 +1,7 @@
 import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import type { Env } from './config/env';
@@ -17,6 +18,7 @@ export function configureApp(app: NestExpressApplication, env: Env): void {
   }
   app.disable('x-powered-by');
   app.use(helmet());
+  app.use(cookieParser());
 
   app.setGlobalPrefix('api');
 
@@ -42,7 +44,8 @@ export function configureApp(app: NestExpressApplication, env: Env): void {
     const config = new DocumentBuilder()
       .setTitle('BLINDAR OS API')
       .setDescription('API do sistema de gestão e orçamentos da Blindar Vidros')
-      .setVersion('0.1.0')
+      .setVersion('0.2.0')
+      .addCookieAuth('bo_at')
       .build();
     SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
   }

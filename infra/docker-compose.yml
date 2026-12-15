@@ -1,5 +1,8 @@
 # Serviços de apoio para desenvolvimento local.
 # Credenciais aqui são apenas locais; produção usa serviços gerenciados e segredos próprios.
+#
+# O armazenamento de arquivos (compatível com S3) entra junto com o envio de fotos do portal:
+# a imagem oficial do MinIO deixou de ser distribuída publicamente em setembro de 2026.
 name: blindar-os
 
 services:
@@ -34,32 +37,15 @@ services:
       timeout: 5s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
+  # Caixa de e-mail falsa para desenvolvimento: recebe tudo que a API envia.
+  # Interface em http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
     restart: unless-stopped
-    command: server /data --console-address ':9001'
-    environment:
-      MINIO_ROOT_USER: blindar_local
-      MINIO_ROOT_PASSWORD: blindar_local_secret
     ports:
-      - '127.0.0.1:9000:9000'
-      - '127.0.0.1:9001:9001'
-    volumes:
-      - minio-data:/data
-
-  # Cria o bucket privado (sem acesso anônimo) na primeira subida
-  minio-setup:
-    image: minio/mc:latest
-    depends_on:
-      - minio
-    entrypoint: >
-      /bin/sh -c "
-      until mc alias set local http://minio:9000 blindar_local blindar_local_secret; do sleep 2; done;
-      mc mb --ignore-existing local/blindar-os-private;
-      mc anonymous set none local/blindar-os-private;
-      "
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
 
 volumes:
   postgres-data:
   redis-data:
-  minio-data:
