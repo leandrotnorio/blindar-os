@@ -59,3 +59,11 @@ export const PERMISSIONS = {
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
 export const ALL_PERMISSIONS: readonly Permission[] = Object.values(PERMISSIONS);
+
+/** Permissões exclusivas do portal do cliente. Nenhum perfil interno pode tê-las. */
+export const PORTAL_PERMISSIONS: readonly Permission[] = [PERMISSIONS.PORTAL_ACCESS];
+
+/** Tudo o que a equipe interna pode receber: todas as permissões, menos as do portal. */
+export const STAFF_PERMISSIONS: readonly Permission[] = ALL_PERMISSIONS.filter(
+  (permission) => !PORTAL_PERMISSIONS.includes(permission),
+);

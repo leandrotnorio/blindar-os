@@ -1,6 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { isPortalDemo } from '@/lib/demo-mode';
 import { DEMO_PROFILE, DEMO_PROJECTS, DEMO_QUOTES } from './demo-data';
 import type {
   Loaded,
@@ -15,8 +16,7 @@ import type {
  * pela sessão (cookie) e só devolve registros dele: o portal nunca envia IDs de
  * cliente. Modo de demonstração nunca vale em produção.
  */
-export const isPortalDemo =
-  process.env.NODE_ENV !== 'production' && process.env.PORTAL_DEMO === 'true';
+export { isPortalDemo } from '@/lib/demo-mode';
 
 const apiBase = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 

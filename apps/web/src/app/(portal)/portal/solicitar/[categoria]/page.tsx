@@ -22,14 +22,18 @@ export async function generateMetadata({
 
 export default async function RequestFormPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ categoria: string }>;
+  searchParams: Promise<{ modelo?: string }>;
 }) {
   const { categoria } = await params;
+  const { modelo } = await searchParams;
   const category = getCategory(categoria);
   if (!category) {
     notFound();
   }
+  const initialType = category.types.some((type) => type.value === modelo) ? modelo : undefined;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
@@ -37,14 +41,14 @@ export default async function RequestFormPage({
         href="/portal/solicitar"
         className="flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-azul"
       >
-        <ArrowLeft aria-hidden className="size-4" /> Trocar categoria
+        <ArrowLeft aria-hidden className="size-4" /> Ver todos os modelos
       </Link>
       <PageHeader
         eyebrow="Novo orçamento"
         title={category.name}
         description={category.description}
       />
-      <RequestWizard categoryId={category.id} demo={isPortalDemo} />
+      <RequestWizard categoryId={category.id} initialType={initialType} demo={isPortalDemo} />
     </div>
   );
 }

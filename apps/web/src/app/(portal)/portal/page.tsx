@@ -110,8 +110,8 @@ export default async function PortalHomePage() {
         <div className="flex items-start gap-4">
           <Headset aria-hidden className="mt-1 size-6 shrink-0 text-champagne" />
           <div>
-            <p className="font-display text-2xl">Precisa de ajuda?</p>
-            <p className="text-sm text-prata">
+            <p className="font-display text-2xl text-champagne">Precisa de ajuda?</p>
+            <p className="text-sm text-grafite">
               Fale com nossa equipe sobre um orçamento ou projeto.
             </p>
           </div>

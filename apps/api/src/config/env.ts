@@ -32,6 +32,15 @@ const envSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
     MAIL_FROM: z.string().min(3).default('Blindar Vidros <nao-responda@localhost>'),
+
+    /**
+     * Pasta privada dos anexos (fora de qualquer pasta pública do site).
+     * Produção com mais de uma instância usa armazenamento S3 (Etapa 10).
+     */
+    STORAGE_DIR: z
+      .string()
+      .optional()
+      .transform((value) => value || undefined),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && !env.SMTP_HOST) {

@@ -10,18 +10,21 @@ export function LogoutButton({
   className,
   label = 'Sair',
   everywhere = false,
+  redirectTo = '/entrar',
 }: {
   className?: string;
   label?: string;
   /** Encerra também as sessões abertas em outros dispositivos. */
   everywhere?: boolean;
+  /** Tela de acesso para onde voltar: a do portal ou a da equipe. */
+  redirectTo?: string;
 }) {
   const [busy, setBusy] = useState(false);
 
   async function logout() {
     setBusy(true);
     await send(everywhere ? '/auth/logout-all' : '/auth/logout');
-    window.location.assign('/entrar');
+    window.location.assign(redirectTo);
   }
 
   return (

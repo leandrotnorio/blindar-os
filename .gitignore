@@ -11,6 +11,9 @@ coverage/
 .env.*
 !.env.example
 
+# Anexos enviados no ambiente local
+.storage/
+
 # Logs
 *.log
 npm-debug.log*

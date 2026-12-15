@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Permission, Role } from '@blindar/contracts';
 import type { UserStatus } from '@blindar/db';
+import { accessAreaOf, permissionsForArea } from '../../common/auth/access-area';
 import { PrismaService } from '../../prisma/prisma.service';
 
 export interface LoadedUser {
@@ -13,7 +14,7 @@ export interface LoadedUser {
   customerId: string | null;
 }
 
-/** Carrega o usuário com perfis e permissões atuais do banco. */
+/** Carrega o usuário com perfis e permissões atuais do banco, já limitados à área da conta. */
 @Injectable()
 export class AuthUserLoader {
   constructor(private readonly prisma: PrismaService) {}
@@ -43,11 +44,14 @@ export class AuthUserLoader {
       return null;
     }
     const roles = user.roles.map(({ role }) => role.code as Role);
-    const permissions = [
+    const stored = [
       ...new Set(
         user.roles.flatMap(({ role }) => role.permissions.map(({ permission }) => permission.code)),
       ),
     ] as Permission[];
+    // Conta da equipe não carrega permissões nem cadastro de cliente, e vice-versa
+    const permissions = permissionsForArea(roles, stored);
+    const isPortal = accessAreaOf(roles) === 'PORTAL';
     return {
       id: user.id,
       name: user.name,
@@ -55,7 +59,7 @@ export class AuthUserLoader {
       status: user.status,
       roles,
       permissions,
-      customerId: user.customer?.id ?? null,
+      customerId: isPortal ? (user.customer?.id ?? null) : null,
     };
   }
 }

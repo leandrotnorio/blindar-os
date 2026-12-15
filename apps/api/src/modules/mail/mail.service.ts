@@ -118,6 +118,99 @@ export class MailService {
     });
   }
 
+  private quoteUrl(quoteId: string): string {
+    return new URL(`/portal/orcamentos/${quoteId}`, this.env.APP_URL).toString();
+  }
+
+  async sendQuoteRequestReceived(
+    to: string,
+    name: string,
+    number: string,
+    title: string,
+    quoteId: string,
+  ) {
+    const url = this.quoteUrl(quoteId);
+    const lines = [
+      `Olá, ${name}.`,
+      `Recebemos sua solicitação ${number}: ${title}.`,
+      'Nossa equipe vai analisar as informações e as medidas, que são preliminares até a conferência técnica. Você acompanha tudo pelo portal.',
+    ];
+    await this.deliver({
+      to,
+      subject: `Recebemos sua solicitação ${number} — Blindar Vidros`,
+      text: `${lines.join('\n\n')}\n\nAcompanhar: ${url}`,
+      html: layout('Solicitação recebida', lines, { label: 'Acompanhar no portal', url }),
+    });
+  }
+
+  /** Avisa o cliente quando a equipe precisa de uma informação ou cancela a solicitação. */
+  async sendRequestStatusUpdate(
+    to: string,
+    name: string,
+    number: string,
+    kind: 'INFORMACOES' | 'CANCELADO',
+    message: string,
+    quoteId: string,
+  ) {
+    const url = this.quoteUrl(quoteId);
+    const asking = kind === 'INFORMACOES';
+    const lines = asking
+      ? [
+          `Olá, ${name}.`,
+          `Para seguir com a solicitação ${number}, nossa equipe precisa de uma informação:`,
+          message,
+          'Responda pelo atendimento do portal.',
+        ]
+      : [
+          `Olá, ${name}.`,
+          `A solicitação ${number} foi cancelada.`,
+          `Motivo: ${message}`,
+          'Se quiser retomar, fale com a gente pelo atendimento do portal.',
+        ];
+    await this.deliver({
+      to,
+      subject: asking
+        ? `Precisamos de uma informação sobre ${number} — Blindar Vidros`
+        : `Solicitação ${number} cancelada — Blindar Vidros`,
+      text: `${lines.join('\n\n')}\n\nVer no portal: ${url}`,
+      html: layout(asking ? 'Precisamos de uma informação' : 'Solicitação cancelada', lines, {
+        label: 'Ver no portal',
+        url,
+      }),
+    });
+  }
+
+  async sendDecisionRecorded(
+    to: string,
+    name: string,
+    number: string,
+    decision: 'APROVADO' | 'RECUSADO',
+    quoteId: string,
+  ) {
+    const url = this.quoteUrl(quoteId);
+    const approved = decision === 'APROVADO';
+    const lines = approved
+      ? [
+          `Olá, ${name}.`,
+          `Registramos a aprovação da proposta ${number}. Obrigado pela confiança!`,
+          'Nossa equipe vai entrar em contato para os próximos passos, e o andamento aparece no portal.',
+        ]
+      : [
+          `Olá, ${name}.`,
+          `Registramos a recusa da proposta ${number}. Obrigado pelo retorno.`,
+          'Se quiser rever algum ponto, fale com a gente pelo atendimento do portal.',
+        ];
+    await this.deliver({
+      to,
+      subject: `Proposta ${number} ${approved ? 'aprovada' : 'recusada'} — Blindar Vidros`,
+      text: `${lines.join('\n\n')}\n\nVer proposta: ${url}`,
+      html: layout(approved ? 'Proposta aprovada' : 'Proposta recusada', lines, {
+        label: 'Ver no portal',
+        url,
+      }),
+    });
+  }
+
   /** Alguém tentou criar conta com um e-mail que já existe. Não revelamos isso na tela. */
   async sendAccountAlreadyExists(to: string, name: string): Promise<void> {
     const url = new URL('/recuperar-senha', this.env.APP_URL).toString();

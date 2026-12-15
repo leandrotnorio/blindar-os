@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { AUTH_COOKIES, INTERNAL_ROLES, type Role } from '@blindar/contracts';
+import { isPortalDemo } from '@/lib/demo-mode';
 
 /**
  * Protege /portal e /admin. É só a primeira barreira, para mandar quem não
@@ -10,7 +11,7 @@ import { AUTH_COOKIES, INTERNAL_ROLES, type Role } from '@blindar/contracts';
  */
 
 const apiBase = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
-const demo = process.env.NODE_ENV !== 'production' && process.env.PORTAL_DEMO === 'true';
+const demo = isPortalDemo;
 
 /** Lê os perfis do token só para decidir a rota. Não é verificação de segurança. */
 function rolesFrom(accessToken: string): Role[] | null {
@@ -78,8 +79,9 @@ async function refreshSession(
   }
 }
 
-function toLogin(request: NextRequest): NextResponse {
-  const url = new URL('/entrar', request.url);
+function toLogin(request: NextRequest, isPortal: boolean): NextResponse {
+  // Cada área tem a sua tela de acesso
+  const url = new URL(isPortal ? '/entrar' : '/equipe/entrar', request.url);
   url.searchParams.set('next', `${request.nextUrl.pathname}${request.nextUrl.search}`);
   return NextResponse.redirect(url);
 }
@@ -105,14 +107,16 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   }
 
   if (!roles) {
-    return toLogin(request);
+    return toLogin(request, isPortal);
   }
 
+  // Cada conta tem uma única área, a mesma regra da API: com qualquer perfil
+  // interno é equipe (só /admin); sem perfil interno é cliente (só /portal)
   const internal = roles.some((role) => INTERNAL_ROLES.includes(role));
   if (!isPortal && !internal) {
     return NextResponse.redirect(new URL('/portal', request.url));
   }
-  if (isPortal && !roles.includes('CLIENTE')) {
+  if (isPortal && internal) {
     return NextResponse.redirect(new URL('/admin', request.url));
   }
 

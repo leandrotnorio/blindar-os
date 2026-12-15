@@ -16,7 +16,7 @@ export default async function LoginPage({
       <div className="flex flex-col gap-2">
         <p className="eyebrow">Blindar Vidros</p>
         <h1 className="font-display text-4xl font-medium">Entrar</h1>
-        <p className="text-sm text-ink-muted">Clientes e equipe usam o mesmo acesso.</p>
+        <p className="text-sm text-ink-muted">Acompanhe seus orçamentos, propostas e projetos.</p>
       </div>
       <LoginFlow next={next} demo={isPortalDemo} />
       <p className="border-t border-line-soft pt-6 text-sm text-ink-muted">

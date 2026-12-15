@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Check, Download, Ruler } from 'lucide-react';
+import { ArrowLeft, Check, Download, FileText, Image as ImageIcon, Ruler } from 'lucide-react';
 import {
   CLIENT_STATUS_LABEL,
   CLIENT_STATUS_TIMELINE,
@@ -12,7 +12,7 @@ import { buttonClass } from '@/components/ui/button';
 import { Card, Notice } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { DataSourceNotice } from '@/features/portal/demo-banner';
-import { formatDate, formatDateTime, formatMoney } from '@/features/portal/format';
+import { formatDate, formatDateTime, formatMoney, formatSize } from '@/features/portal/format';
 import { loadQuote } from '@/features/portal/portal-data';
 import { QuoteDecision } from '@/features/portal/quote-decision';
 import { cn } from '@/lib/cn';
@@ -194,6 +194,32 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
                 <Detail label="Garantia" value={quote.warranty} />
                 {quote.notes ? <Detail label="Observações" value={quote.notes} wide /> : null}
               </dl>
+            </Card>
+          ) : null}
+
+          {quote.attachments && quote.attachments.length > 0 ? (
+            <Card className="p-5 sm:p-6">
+              <h2 className="font-display text-2xl font-medium">Seus arquivos</h2>
+              <ul className="mt-4 flex flex-col divide-y divide-line-soft">
+                {quote.attachments.map((file) => (
+                  <li key={file.id}>
+                    <a
+                      href={`/api/portal/attachments/${file.id}`}
+                      className="flex min-h-12 items-center gap-3 text-sm text-ink hover:text-azul"
+                    >
+                      {file.mimeType === 'application/pdf' ? (
+                        <FileText aria-hidden className="size-4 shrink-0 text-azul" />
+                      ) : (
+                        <ImageIcon aria-hidden className="size-4 shrink-0 text-azul" />
+                      )}
+                      <span className="min-w-0 flex-1 truncate">{file.name}</span>
+                      <span className="shrink-0 text-xs text-ink-muted">
+                        {formatSize(file.sizeBytes)}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </Card>
           ) : null}
         </div>

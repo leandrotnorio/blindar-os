@@ -7,11 +7,13 @@ import { AuthorizationGuard } from './common/auth/authorization.guard';
 import { CsrfGuard } from './common/auth/csrf.guard';
 import { loggerParams } from './common/logging/logger.config';
 import { ENV, Env } from './config/env';
+import { AdminModule } from './modules/admin/admin.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { MailModule } from './modules/mail/mail.module';
 import { PortalModule } from './modules/portal/portal.module';
+import { StorageModule } from './modules/storage/storage.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({})
@@ -28,9 +30,11 @@ export class AppModule {
         PrismaModule,
         AuditModule,
         MailModule,
+        StorageModule,
         AuthModule,
         HealthModule,
         PortalModule,
+        AdminModule,
       ],
       providers: [
         { provide: ENV, useValue: env },

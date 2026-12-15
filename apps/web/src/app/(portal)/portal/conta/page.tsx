@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Download, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
+import { KeyRound, ShieldCheck } from 'lucide-react';
 import { Card, PageHeader } from '@/components/ui/card';
 import { DataSourceNotice } from '@/features/portal/demo-banner';
 import { LogoutButton } from '@/features/auth/logout-button';
 import { ProfileFormCard } from '@/features/portal/forms';
 import { loadProfile } from '@/features/portal/portal-data';
+import { PrivacyActions } from '@/features/portal/privacy-actions';
 
 export const metadata: Metadata = { title: 'Minha conta' };
 
@@ -58,20 +59,7 @@ export default async function AccountPage() {
             Você pode pedir uma cópia dos seus dados ou a exclusão da conta. Alguns registros, como
             propostas aceitas e documentos fiscais, são mantidos pelo prazo exigido em lei.
           </p>
-          <ul className="flex flex-col gap-1 text-sm">
-            <AccountLink
-              href="/portal/atendimento?assunto=dados"
-              icon={<Download aria-hidden className="size-4" />}
-            >
-              Solicitar cópia dos meus dados
-            </AccountLink>
-            <AccountLink
-              href="/portal/atendimento?assunto=exclusao"
-              icon={<Trash2 aria-hidden className="size-4" />}
-            >
-              Solicitar exclusão da conta
-            </AccountLink>
-          </ul>
+          <PrivacyActions demo={demo} />
         </Card>
       </div>
     </div>
