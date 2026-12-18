@@ -69,15 +69,42 @@ for (const worker of workers) {
       'Job falhou',
     );
   });
+  worker.on('error', (error) => {
+    logger.error({ queue: worker.name, err: error }, 'Erro no worker');
+  });
 }
 
 logger.info({ queues: Object.keys(processors) }, 'Worker iniciado');
 
+let shuttingDown = false;
+
 async function shutdown(signal: string): Promise<void> {
-  logger.info({ signal }, 'Encerrando worker');
-  await Promise.all(workers.map((worker) => worker.close()));
-  process.exit(0);
+  if (shuttingDown) {
+    logger.warn('Encerramento já está em andamento');
+    return;
+  }
+
+  shuttingDown = true;
+  logger.info({ signal }, 'Encerrando workers...');
+
+  try {
+    await Promise.all(workers.map((worker) => worker.close()));
+    process.exit(0);
+  } catch (error) {
+    logger.error({ err: error }, 'Erro ao encerrar worker');
+    process.exit(1);
+  }
 }
 
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));
+
+process.on('unhandledRejection', (reason) => {
+  logger.fatal({ err: reason }, 'Promise rejeitada sem tratamento');
+  process.exit(1);
+});
+
+process.on('uncaughtException', (error) => {
+  logger.fatal({ err: error }, 'Erro não tratado');
+  process.exit(1);
+});

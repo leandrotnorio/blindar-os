@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { createReadStream } from 'node:fs';
 import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
@@ -36,7 +36,15 @@ export class StorageService {
 
   async read(key: string): Promise<{ stream: Readable; size: number }> {
     const path = this.pathFor(key);
-    const info = await stat(path);
-    return { stream: createReadStream(path), size: info.size };
+    try {
+      const info = await stat(path);
+      return { stream: createReadStream(path), size: info.size };
+    } catch (error) {
+      // O registro existe no banco, mas o arquivo sumiu do disco
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        throw new NotFoundException('Arquivo não encontrado.');
+      }
+      throw error;
+    }
   }
 }
