@@ -1,0 +1,3 @@
+# Todos os arquivos de texto ficam com fim de linha LF, inclusive no Windows,
+# como o Prettier exige. Arquivos binários (imagens etc.) são detectados sozinhos.
+* text=auto eol=lf
